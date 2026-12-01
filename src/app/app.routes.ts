@@ -18,6 +18,7 @@ export const routes: Routes = [
   { path: 'create-account', loadComponent: () => import('./forms/account-form'), title: 'My Shop – Create account' },
   { path: 'order', loadComponent: () => import('./forms/order-form'), title: 'My Shop – Order' },
   { path: 'survey', loadComponent: () => import('./forms/survey-form'), title: 'My Shop – Survey' },
+  { path: 'http-basics', loadComponent: () => import('./http/http-basics'), title: 'My Shop – HttpClient basics' },
   { path: 'contact', loadComponent: () => import('./forms/contact-form'), title: 'My Shop – Contact us' },
   { path: 'login', loadComponent: () => import('./login-page'), title: 'Login' },
   { path: 'about', loadComponent: () => import('./about-page'), canActivate: [authGuard], title: 'My Shop – About us' },   // logged-in only
