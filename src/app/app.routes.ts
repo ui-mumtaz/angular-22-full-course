@@ -29,6 +29,7 @@ export const routes: Routes = [
     // its own HttpClient. Order matters: a cache hit returns early, so only the interceptors BEFORE it run
     providers: [provideHttpClient(withInterceptors([authInterceptor, cacheInterceptor, baseUrlInterceptor, timingInterceptor]))],
   },
+  { path: 'http-errors', loadComponent: () => import('./http/product-errors'), title: 'My Shop – Errors & retries' },
   { path: 'contact', loadComponent: () => import('./forms/contact-form'), title: 'My Shop – Contact us' },
   { path: 'login', loadComponent: () => import('./login-page'), title: 'Login' },
   { path: 'about', loadComponent: () => import('./about-page'), canActivate: [authGuard], title: 'My Shop – About us' },   // logged-in only
