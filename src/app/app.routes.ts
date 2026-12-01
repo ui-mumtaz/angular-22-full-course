@@ -1,8 +1,10 @@
 import { Routes } from '@angular/router';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HomePage, NotFoundPage, ProductsPage } from './pages';      // ⚠ no static import of AboutPage
 import { productResolver } from './product-resolvers';
 import { PRODUCT_ROUTES } from './product/product.routes';
 import { adminMatchGuard, authGuard } from './auth';
+import { authInterceptor, baseUrlInterceptor, cacheInterceptor, timingInterceptor } from './http/interceptors';
 
 export const routes: Routes = [
   { path: '', component: HomePage, title: 'My Shop – Home' },
@@ -20,6 +22,13 @@ export const routes: Routes = [
   { path: 'survey', loadComponent: () => import('./forms/survey-form'), title: 'My Shop – Survey' },
   { path: 'http-basics', loadComponent: () => import('./http/http-basics'), title: 'My Shop – HttpClient basics' },
   { path: 'http-resource', loadComponent: () => import('./http/product-viewer'), title: 'My Shop – httpResource' },
+  {
+    path: 'interceptors',
+    loadComponent: () => import('./http/interceptor-demo'),
+    title: 'My Shop – Interceptors',
+    // its own HttpClient. Order matters: a cache hit returns early, so only the interceptors BEFORE it run
+    providers: [provideHttpClient(withInterceptors([authInterceptor, cacheInterceptor, baseUrlInterceptor, timingInterceptor]))],
+  },
   { path: 'contact', loadComponent: () => import('./forms/contact-form'), title: 'My Shop – Contact us' },
   { path: 'login', loadComponent: () => import('./login-page'), title: 'Login' },
   { path: 'about', loadComponent: () => import('./about-page'), canActivate: [authGuard], title: 'My Shop – About us' },   // logged-in only

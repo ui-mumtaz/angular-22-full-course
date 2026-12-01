@@ -30,6 +30,7 @@ Brand colours live in `src/tailwind.css` (`@theme`: `--color-brand`, `--color-in
 | 10.5 | #52 | Dynamic forms: add and remove rows, fields from config | `L10.5-end` |
 | 11.1 | #53 | HttpClient basics: GET, POST, `HttpParams`, cold observables | `L11.1-end` |
 | 11.2 | #54 | `httpResource`: states, `reload()`, request object, cancellation, `defaultValue`, `parse` | `L11.2-end` |
+| 11.3 | #55 | Interceptors: `withInterceptors`, `req.clone`, order, `HttpContextToken`, base URL, cache | `L11.3-end` |
 
 ## Tools
 
