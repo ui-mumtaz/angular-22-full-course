@@ -33,6 +33,7 @@ Brand colours live in `src/tailwind.css` (`@theme`: `--color-brand`, `--color-in
 | 11.3 | #55 | Interceptors: `withInterceptors`, `req.clone`, order, `HttpContextToken`, base URL, cache | `L11.3-end` |
 | 11.4 | #56 | Error handling: `HttpErrorResponse`, `retry` with backoff, `catchError`, `timeout`, error interceptor | `L11.4-end` |
 | 11.5 | #57 | Loading & error UI: skeleton, empty state, Retry, `hasValue → isLoading → error`, debounced search | `L11.5-end` |
+| 12.1 | #58 | Observables: lazy, cold, `next`/`error`/`complete`, unsubscribe, `takeUntilDestroyed`, `async` pipe | `L12.1-end` |
 
 ## Tools
 
