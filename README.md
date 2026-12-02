@@ -37,6 +37,7 @@ Brand colours live in `src/tailwind.css` (`@theme`: `--color-brand`, `--color-in
 | 12.2 | #59 | Operators: `map`, `filter`, `tap`, `scan`, `debounceTime`, `switchMap` vs `mergeMap` vs `concatMap` vs `exhaustMap` | `L12.2-end` |
 | 12.3 | #60 | Subjects: `Subject`, `BehaviorSubject`, `ReplaySubject`, a store with `asObservable()`, `shareReplay` | `L12.3-end` |
 | 12.4 | #61 | `toSignal` / `toObservable`: `initialValue`, `requireSync`, NG0601/NG0203, a signal search with RxJS in the middle | `L12.4-end` |
+| 12.5 | #62 | RxJS vs signals: `computed` vs `combineLatest`, repeated values, a rule to choose | `L12.5-end` |
 
 ## Tools
 
