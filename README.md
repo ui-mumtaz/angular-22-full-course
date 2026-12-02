@@ -39,6 +39,7 @@ Brand colours live in `src/tailwind.css` (`@theme`: `--color-brand`, `--color-in
 | 12.4 | #61 | `toSignal` / `toObservable`: `initialValue`, `requireSync`, NG0601/NG0203, a signal search with RxJS in the middle | `L12.4-end` |
 | 12.5 | #62 | RxJS vs signals: `computed` vs `combineLatest`, repeated values, a rule to choose | `L12.5-end` |
 | 13.1 | #63 | State with signals: a store service, `asReadonly()`, `computed`, the same-array trap, `localStorage` | `L13.1-end` |
+| 13.2 | #64 | NgRx SignalStore: `withState`, `withComputed`, `withMethods`, `patchState`, `withHooks`, `rxMethod` | `L13.2-end` |
 
 ## Tools
 
