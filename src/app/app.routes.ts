@@ -31,6 +31,7 @@ export const routes: Routes = [
   },
   { path: 'http-errors', loadComponent: () => import('./http/product-errors'), title: 'My Shop – Errors & retries' },
   { path: 'search', loadComponent: () => import('./http/product-search'), title: 'My Shop – Search' },
+  { path: 'countdown', loadComponent: () => import('./rxjs/countdown'), title: 'My Shop – Countdown' },
   { path: 'contact', loadComponent: () => import('./forms/contact-form'), title: 'My Shop – Contact us' },
   { path: 'login', loadComponent: () => import('./login-page'), title: 'Login' },
   { path: 'about', loadComponent: () => import('./about-page'), canActivate: [authGuard], title: 'My Shop – About us' },   // logged-in only
