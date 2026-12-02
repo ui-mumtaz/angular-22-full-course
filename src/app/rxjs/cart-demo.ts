@@ -1,14 +1,15 @@
 import { Component, inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { CartStore } from './cart.store';
 
 @Component({
   selector: 'app-cart-badge',
-  imports: [AsyncPipe],
-  template: `<span class="rounded-full bg-brand px-3 py-1 text-white">🛒 {{ store.count$ | async }}</span>`,
+  template: `<span class="rounded-full bg-brand px-3 py-1 text-white">🛒 {{ count() }}</span>`,
 })
 export class CartBadge {
-  protected readonly store = inject(CartStore);
+  /** Lesson 61: a BehaviorSubject always has a value → requireSync, no async pipe, no undefined. */
+  protected readonly count = toSignal(inject(CartStore).count$, { requireSync: true });
 }
 
 @Component({
