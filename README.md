@@ -35,6 +35,7 @@ Brand colours live in `src/tailwind.css` (`@theme`: `--color-brand`, `--color-in
 | 11.5 | #57 | Loading & error UI: skeleton, empty state, Retry, `hasValue → isLoading → error`, debounced search | `L11.5-end` |
 | 12.1 | #58 | Observables: lazy, cold, `next`/`error`/`complete`, unsubscribe, `takeUntilDestroyed`, `async` pipe | `L12.1-end` |
 | 12.2 | #59 | Operators: `map`, `filter`, `tap`, `scan`, `debounceTime`, `switchMap` vs `mergeMap` vs `concatMap` vs `exhaustMap` | `L12.2-end` |
+| 12.3 | #60 | Subjects: `Subject`, `BehaviorSubject`, `ReplaySubject`, a store with `asObservable()`, `shareReplay` | `L12.3-end` |
 
 ## Tools
 
