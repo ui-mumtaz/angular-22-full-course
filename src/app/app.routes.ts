@@ -1,4 +1,6 @@
 import { Routes } from '@angular/router';
+import { provideStore } from '@ngrx/store';
+import { cartReducer } from './state/classic/cart.state';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HomePage, NotFoundPage, ProductsPage } from './pages';      // ⚠ no static import of AboutPage
 import { productResolver } from './product-resolvers';
@@ -38,6 +40,7 @@ export const routes: Routes = [
   { path: 'cart-total', loadComponent: () => import('./rxjs/cart-total'), title: 'My Shop – Cart total' },
   { path: 'shop-cart', loadComponent: () => import('./state/shop-cart'), title: 'My Shop – Cart (signals)' },
   { path: 'ngrx-cart', loadComponent: () => import('./state/ngrx-cart'), title: 'My Shop – NgRx SignalStore' },
+  { path: 'classic-cart', loadComponent: () => import('./state/classic/classic-cart'), title: 'My Shop – Classic NgRx', providers: [provideStore({ cart: cartReducer })] },
   { path: 'contact', loadComponent: () => import('./forms/contact-form'), title: 'My Shop – Contact us' },
   { path: 'login', loadComponent: () => import('./login-page'), title: 'Login' },
   { path: 'about', loadComponent: () => import('./about-page'), canActivate: [authGuard], title: 'My Shop – About us' },   // logged-in only
