@@ -36,6 +36,7 @@ export const routes: Routes = [
   { path: 'cart-demo', loadComponent: () => import('./rxjs/cart-demo'), title: 'My Shop – Cart' },
   { path: 'signal-search', loadComponent: () => import('./rxjs/signal-search'), title: 'My Shop – Signal search' },
   { path: 'cart-total', loadComponent: () => import('./rxjs/cart-total'), title: 'My Shop – Cart total' },
+  { path: 'shop-cart', loadComponent: () => import('./state/shop-cart'), title: 'My Shop – Cart (signals)' },
   { path: 'contact', loadComponent: () => import('./forms/contact-form'), title: 'My Shop – Contact us' },
   { path: 'login', loadComponent: () => import('./login-page'), title: 'Login' },
   { path: 'about', loadComponent: () => import('./about-page'), canActivate: [authGuard], title: 'My Shop – About us' },   // logged-in only
