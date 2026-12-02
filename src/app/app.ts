@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Notifier } from './http/errors';
 
 @Component({
   selector: 'app-root',
@@ -20,6 +21,15 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
     <main class="p-6">
       <router-outlet />            <!-- the matching page appears here -->
     </main>
+
+    <!-- Lesson 56: toasts from errorInterceptor -->
+    <div class="fixed right-4 bottom-4 flex flex-col gap-2">
+      @for (m of notifier.messages(); track $index) {
+        <button class="rounded-lg bg-ink px-4 py-2 text-left text-white shadow-lg" (click)="notifier.dismiss($index)">{{ m }}</button>
+      }
+    </div>
   `,
 })
-export class App {}
+export class App {
+  protected readonly notifier = inject(Notifier);
+}
