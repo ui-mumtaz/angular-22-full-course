@@ -43,6 +43,7 @@ Brand colours live in `src/tailwind.css` (`@theme`: `--color-brand`, `--color-in
 | 13.3 | #65 | Classic NgRx Store: actions, a pure reducer, memoized selectors, `selectSignal` | `L13.3-end` |
 | 13.4 | #66 | Choosing a state pattern: measured code and bundle sizes, a decision guide (`docs/state-patterns.md`) | `L13.4-end` |
 | 14.1 | #67 | OnPush by default: the `Eager` strategy, what updates an OnPush component | `L14.1-end` |
+| 14.2 | #68 | Zoneless Angular: no zone.js, what schedules change detection, timers vs signals | `L14.2-end` |
 
 ## Tools
 
