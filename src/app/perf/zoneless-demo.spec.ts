@@ -9,17 +9,20 @@ describe('ZonelessDemo (Lesson 68)', () => {
     expect(typeof (globalThis as { Zone?: unknown }).Zone).toBe('undefined');
   });
 
-  it('a timer changing a plain field is not shown (even Eager) until a template event; signal and markForCheck are', async () => {
+  it('a timer changing a plain field is not shown, even with Eager, until a template event', async () => {
     const plain = TestBed.createComponent(TimerPlain); plain.autoDetectChanges();
-    const sig = TestBed.createComponent(TimerSignal); sig.autoDetectChanges();
-    const mark = TestBed.createComponent(TimerMark); mark.autoDetectChanges();
-    await wait(1150);
-    await Promise.all([plain.whenStable(), sig.whenStable(), mark.whenStable()]);
-    expect([plain, sig, mark].map((f) => text(f.nativeElement)).join('|')).toBe('0|5|5');
-
+    await wait(1150); await plain.whenStable();
+    const before = text(plain.nativeElement);
     (plain.nativeElement.querySelector('button') as HTMLButtonElement).click();
     await wait(20); await plain.whenStable();
-    expect(text(plain.nativeElement)).toBe('5');
+    expect(before + '|' + text(plain.nativeElement)).toBe('0|5');
+  });
+
+  it('a signal or markForCheck set in a timer is shown by itself', async () => {
+    const sig = TestBed.createComponent(TimerSignal); sig.autoDetectChanges();
+    const mark = TestBed.createComponent(TimerMark); mark.autoDetectChanges();
+    await wait(1150); await Promise.all([sig.whenStable(), mark.whenStable()]);
+    expect(text(sig.nativeElement) + '|' + text(mark.nativeElement)).toBe('5|5');
   });
 
   it('the clock clears its interval on destroy', () => {
