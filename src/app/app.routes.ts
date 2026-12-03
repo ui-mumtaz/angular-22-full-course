@@ -1,6 +1,4 @@
 import { Routes } from '@angular/router';
-import { provideStore } from '@ngrx/store';
-import { cartReducer } from './state/classic/cart.state';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HomePage, NotFoundPage, ProductsPage } from './pages';      // ⚠ no static import of AboutPage
 import { productResolver } from './product-resolvers';
@@ -14,10 +12,11 @@ export const routes: Routes = [
   {
     path: 'products/:id',
     loadComponent: () => import('./product/product-layout'),   // was: ./product-page (Lesson 46)
+    data: { preload: true },                                   // Lesson 70: the most-visited page, preloaded
     resolve: { product: productResolver },                     // runs once for the layout + all tabs
     children: PRODUCT_ROUTES,                                  // titles now live on the children
   },
-  { path: 'checkout', loadComponent: () => import('./forms/checkout-form'), title: 'My Shop – Checkout' },
+  { path: 'checkout', loadComponent: () => import('./forms/checkout-form'), title: 'My Shop – Checkout', data: { preload: true } },
   { path: 'signup', loadComponent: () => import('./forms/signup-form'), title: 'My Shop – Sign up' },
   { path: 'create-account', loadComponent: () => import('./forms/account-form'), title: 'My Shop – Create account' },
   { path: 'order', loadComponent: () => import('./forms/order-form'), title: 'My Shop – Order' },
@@ -40,10 +39,11 @@ export const routes: Routes = [
   { path: 'cart-total', loadComponent: () => import('./rxjs/cart-total'), title: 'My Shop – Cart total' },
   { path: 'shop-cart', loadComponent: () => import('./state/shop-cart'), title: 'My Shop – Cart (signals)' },
   { path: 'ngrx-cart', loadComponent: () => import('./state/ngrx-cart'), title: 'My Shop – NgRx SignalStore' },
-  { path: 'classic-cart', loadComponent: () => import('./state/classic/classic-cart'), title: 'My Shop – Classic NgRx', providers: [provideStore({ cart: cartReducer })] },
+  { path: 'classic-cart', loadChildren: () => import('./state/classic/classic.routes') },   // Lesson 70: keeps @ngrx/store out of main
   { path: 'onpush', loadComponent: () => import('./perf/onpush-demo'), title: 'My Shop – OnPush' },
   { path: 'zoneless', loadComponent: () => import('./perf/zoneless-demo'), title: 'My Shop – Zoneless' },
   { path: 'defer', loadComponent: () => import('./perf/defer-demo'), title: 'My Shop – @defer' },
+  { path: 'bundles', loadComponent: () => import('./perf/bundle-demo'), title: 'My Shop – Bundles' },
   { path: 'contact', loadComponent: () => import('./forms/contact-form'), title: 'My Shop – Contact us' },
   { path: 'login', loadComponent: () => import('./login-page'), title: 'Login' },
   { path: 'about', loadComponent: () => import('./about-page'), canActivate: [authGuard], title: 'My Shop – About us' },   // logged-in only
