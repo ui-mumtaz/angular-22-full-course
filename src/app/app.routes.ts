@@ -42,6 +42,7 @@ export const routes: Routes = [
   { path: 'onpush', loadComponent: () => import('./perf/onpush-demo'), title: 'My Shop – OnPush' },
   { path: 'zoneless', loadComponent: () => import('./perf/zoneless-demo'), title: 'My Shop – Zoneless' },
   { path: 'defer', loadComponent: () => import('./perf/defer-demo'), title: 'My Shop – @defer' },
+  { path: 'bundles', loadComponent: () => import('./perf/bundle-demo'), title: 'My Shop – Bundles' },
   { path: 'contact', loadComponent: () => import('./forms/contact-form'), title: 'My Shop – Contact us' },
   { path: 'login', loadComponent: () => import('./login-page'), title: 'Login' },
   { path: 'about', loadComponent: () => import('./about-page'), canActivate: [authGuard], title: 'My Shop – About us' },   // logged-in only
