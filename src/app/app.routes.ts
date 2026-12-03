@@ -12,10 +12,11 @@ export const routes: Routes = [
   {
     path: 'products/:id',
     loadComponent: () => import('./product/product-layout'),   // was: ./product-page (Lesson 46)
+    data: { preload: true },                                   // Lesson 70: the most-visited page, preloaded
     resolve: { product: productResolver },                     // runs once for the layout + all tabs
     children: PRODUCT_ROUTES,                                  // titles now live on the children
   },
-  { path: 'checkout', loadComponent: () => import('./forms/checkout-form'), title: 'My Shop – Checkout' },
+  { path: 'checkout', loadComponent: () => import('./forms/checkout-form'), title: 'My Shop – Checkout', data: { preload: true } },
   { path: 'signup', loadComponent: () => import('./forms/signup-form'), title: 'My Shop – Sign up' },
   { path: 'create-account', loadComponent: () => import('./forms/account-form'), title: 'My Shop – Create account' },
   { path: 'order', loadComponent: () => import('./forms/order-form'), title: 'My Shop – Order' },

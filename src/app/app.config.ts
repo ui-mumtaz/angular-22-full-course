@@ -1,7 +1,8 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { PreloadAllModules, provideRouter, withComponentInputBinding, withPreloading } from '@angular/router';
+import { provideRouter, withComponentInputBinding, withPreloading } from '@angular/router';
 import { routes } from './app.routes';
+import { SelectivePreload } from './selective-preload';
 import { authInterceptor, timingInterceptor } from './http/interceptors';
 import { errorInterceptor } from './http/errors';
 
@@ -15,7 +16,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(
       routes,
       withComponentInputBinding(),             // route & query params → inputs
-      withPreloading(PreloadAllModules),       // download lazy pages in the background after startup
+      withPreloading(SelectivePreload),        // Lesson 70: preload only routes with data: { preload: true } (was PreloadAllModules)
     ),
   ],
 };
