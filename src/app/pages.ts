@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, RESPONSE_INIT, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 @Component({
@@ -36,4 +36,9 @@ export class ProductsPage {
   imports: [RouterLink],
   template: `<h2 class="text-xl font-semibold">Page not found (404)</h2><a class="text-blue-600 hover:underline" routerLink="/">Go to Home</a>`,
 })
-export class NotFoundPage {}
+export class NotFoundPage {
+  constructor() {
+    const response = inject(RESPONSE_INIT);   // null in the browser and at build time
+    if (response) response.status = 404;      // on the server: a real 404 for search engines
+  }
+}
