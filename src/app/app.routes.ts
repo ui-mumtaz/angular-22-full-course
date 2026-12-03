@@ -41,6 +41,7 @@ export const routes: Routes = [
   { path: 'shop-cart', loadComponent: () => import('./state/shop-cart'), title: 'My Shop – Cart (signals)' },
   { path: 'ngrx-cart', loadComponent: () => import('./state/ngrx-cart'), title: 'My Shop – NgRx SignalStore' },
   { path: 'classic-cart', loadComponent: () => import('./state/classic/classic-cart'), title: 'My Shop – Classic NgRx', providers: [provideStore({ cart: cartReducer })] },
+  { path: 'onpush', loadComponent: () => import('./perf/onpush-demo'), title: 'My Shop – OnPush' },
   { path: 'contact', loadComponent: () => import('./forms/contact-form'), title: 'My Shop – Contact us' },
   { path: 'login', loadComponent: () => import('./login-page'), title: 'Login' },
   { path: 'about', loadComponent: () => import('./about-page'), canActivate: [authGuard], title: 'My Shop – About us' },   // logged-in only
