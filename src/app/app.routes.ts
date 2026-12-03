@@ -1,6 +1,4 @@
 import { Routes } from '@angular/router';
-import { provideStore } from '@ngrx/store';
-import { cartReducer } from './state/classic/cart.state';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HomePage, NotFoundPage, ProductsPage } from './pages';      // ⚠ no static import of AboutPage
 import { productResolver } from './product-resolvers';
@@ -40,7 +38,7 @@ export const routes: Routes = [
   { path: 'cart-total', loadComponent: () => import('./rxjs/cart-total'), title: 'My Shop – Cart total' },
   { path: 'shop-cart', loadComponent: () => import('./state/shop-cart'), title: 'My Shop – Cart (signals)' },
   { path: 'ngrx-cart', loadComponent: () => import('./state/ngrx-cart'), title: 'My Shop – NgRx SignalStore' },
-  { path: 'classic-cart', loadComponent: () => import('./state/classic/classic-cart'), title: 'My Shop – Classic NgRx', providers: [provideStore({ cart: cartReducer })] },
+  { path: 'classic-cart', loadChildren: () => import('./state/classic/classic.routes') },   // Lesson 70: keeps @ngrx/store out of main
   { path: 'onpush', loadComponent: () => import('./perf/onpush-demo'), title: 'My Shop – OnPush' },
   { path: 'zoneless', loadComponent: () => import('./perf/zoneless-demo'), title: 'My Shop – Zoneless' },
   { path: 'defer', loadComponent: () => import('./perf/defer-demo'), title: 'My Shop – @defer' },
