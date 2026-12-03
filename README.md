@@ -46,6 +46,7 @@ Brand colours live in `src/tailwind.css` (`@theme`: `--color-brand`, `--color-in
 | 14.2 | #68 | Zoneless Angular: no zone.js, what schedules change detection, timers vs signals | `L14.2-end` |
 | 14.3 | #69 | `@defer`: placeholder/loading/error, triggers, prefetch, testing with `DeferBlockBehavior.Manual` | `L14.3-end` |
 | 14.4 | #70 | Lazy loading & bundles: read the build, budgets, `--stats-json`, keep `@ngrx/store` out of main (−15.4 kB), `import()` on click (158 B chunk), tree shaking, custom `SelectivePreload` (35 → 5 files) | `L14.4-end` |
+| 14.5 | #71 | Profiling: `enableProfiling()` → the "🅰️ Angular" track in DevTools, a template method (runs every click) vs `computed()` (runs once), `@for` track by object vs by id (1000 rows rebuilt vs kept) | `L14.5-end` |
 
 ## Tools
 
