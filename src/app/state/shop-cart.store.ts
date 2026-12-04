@@ -1,4 +1,5 @@
 import { Service, computed, effect, signal } from '@angular/core';
+import { totalPrice } from './price';
 
 export interface CartItem { name: string; price: number; }
 
@@ -13,7 +14,7 @@ export class ShopCartStore {
   private readonly _items = signal<CartItem[]>(JSON.parse(localStorage.getItem(KEY) ?? '[]'));  // start from storage
   readonly items = this._items.asReadonly();                                                    // no set / update
   readonly count = computed(() => this._items().length);
-  readonly total = computed(() => this._items().reduce((sum, i) => sum + i.price, 0));
+  readonly total = computed(() => totalPrice(this._items().map((i) => i.price)));   // Lesson 76: rounded to cents
 
   constructor() {
     effect(() => localStorage.setItem(KEY, JSON.stringify(this._items())));                     // save on every change
