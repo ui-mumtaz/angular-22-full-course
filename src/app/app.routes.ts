@@ -38,6 +38,7 @@ export const routes: Routes = [
   { path: 'signal-search', loadComponent: () => import('./rxjs/signal-search'), title: 'My Shop – Signal search' },
   { path: 'cart-total', loadComponent: () => import('./rxjs/cart-total'), title: 'My Shop – Cart total' },
   { path: 'shop-cart', loadComponent: () => import('./state/shop-cart'), title: 'My Shop – Cart (signals)' },
+  { path: 'wishlist', loadComponent: () => import('./state/wishlist-page'), title: 'My Shop – Wishlist' },   // Lesson 78
   { path: 'ngrx-cart', loadComponent: () => import('./state/ngrx-cart'), title: 'My Shop – NgRx SignalStore' },
   { path: 'classic-cart', loadChildren: () => import('./state/classic/classic.routes') },   // Lesson 70: keeps @ngrx/store out of main
   { path: 'onpush', loadComponent: () => import('./perf/onpush-demo'), title: 'My Shop – OnPush' },
