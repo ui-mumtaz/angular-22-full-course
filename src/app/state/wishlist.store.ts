@@ -1,4 +1,4 @@
-import { Service, computed, effect, inject, signal } from '@angular/core';
+import { PendingTasks, Service, computed, effect, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { Product, ProductApi } from '../http/product-api';
 import { Notifier, friendly } from '../http/errors';
@@ -11,6 +11,7 @@ const KEY = 'wishlist';
 export class WishlistStore {
   private readonly api = inject(ProductApi);
   private readonly notifier = inject(Notifier);
+  private readonly pendingTasks = inject(PendingTasks);
   private readonly _items = signal<Product[]>(JSON.parse(localStorage.getItem(KEY) ?? '[]'));
   readonly items = this._items.asReadonly();
   readonly total = computed(() => totalPrice(this._items().map((p) => p.price)));
@@ -24,12 +25,15 @@ export class WishlistStore {
       this.notifier.show('Already in your wishlist.');
       return;
     }
+    const done = this.pendingTasks.add();   // Lesson 79: whenStable() (and SSR) wait until the product is in
     try {
       const product = await firstValueFrom(this.api.getProduct(id));
       this._items.update((list) => [...list, product]);
       this.notifier.show(`${product.title} added to your wishlist.`);
     } catch (err) {
       this.notifier.show(friendly(err));
+    } finally {
+      done();
     }
   }
 
