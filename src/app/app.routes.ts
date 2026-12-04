@@ -45,6 +45,7 @@ export const routes: Routes = [
   { path: 'defer', loadComponent: () => import('./perf/defer-demo'), title: 'My Shop – @defer' },
   { path: 'bundles', loadComponent: () => import('./perf/bundle-demo'), title: 'My Shop – Bundles' },
   { path: 'profiling', loadComponent: () => import('./perf/profiling-demo'), title: 'My Shop – Profiling' },
+  { path: 'hydration', loadComponent: () => import('./ssr/hydration-demo'), title: 'My Shop – Hydration' },
   { path: 'contact', loadComponent: () => import('./forms/contact-form'), title: 'My Shop – Contact us' },
   { path: 'login', loadComponent: () => import('./login-page'), title: 'Login' },
   { path: 'about', loadComponent: () => import('./about-page'), canActivate: [authGuard], title: 'My Shop – About us' },   // logged-in only
