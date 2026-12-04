@@ -19,7 +19,10 @@ export const isRetryable = (err: HttpErrorResponse): boolean => err.status >= 50
 @Service()
 export class Notifier {
   readonly messages = signal<string[]>([]);
-  show(message: string): void { this.messages.update((list) => [...list, message]); }
+  show(message: string): void {
+    if (this.messages().includes(message)) return;   // Lesson 79: the error interceptor and a store can report the same error
+    this.messages.update((list) => [...list, message]);
+  }
   dismiss(index: number): void { this.messages.update((list) => list.filter((_, i) => i !== index)); }
 }
 
