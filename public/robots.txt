@@ -1,0 +1,6 @@
+# Lesson 75: tell search engines what to crawl
+User-agent: *
+Disallow: /shop-cart
+Disallow: /ngrx-cart
+Disallow: /checkout
+Sitemap: https://myshop.example.com/sitemap.xml
