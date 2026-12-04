@@ -33,7 +33,7 @@ describe('ProfilingDemo (Lesson 71)', () => {
     first = el.querySelector('#list li');
     refresh.click(); await fixture.whenStable();
     expect(el.querySelector('#list li')).toBe(first);       // track row.id: same elements kept
-  });
+  }, 15_000);   // renders 1,000 rows several times: slow with coverage on a busy machine
 });
 
 @Component({ selector: 'app-rerun', template: `<p>{{ total() }} · {{ count() }}</p>` })
