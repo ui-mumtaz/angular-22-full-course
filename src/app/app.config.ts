@@ -5,6 +5,7 @@ import { routes } from './app.routes';
 import { SelectivePreload } from './selective-preload';
 import { authInterceptor, timingInterceptor } from './http/interceptors';
 import { errorInterceptor } from './http/errors';
+import { provideClientHydration } from '@angular/platform-browser';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -15,8 +16,9 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withInterceptors([authInterceptor, errorInterceptor, timingInterceptor])),
     provideRouter(
       routes,
-      withComponentInputBinding(),             // route & query params → inputs
-      withPreloading(SelectivePreload),        // Lesson 70: preload only routes with data: { preload: true } (was PreloadAllModules)
+      withComponentInputBinding(), // route & query params → inputs
+      withPreloading(SelectivePreload), // Lesson 70: preload only routes with data: { preload: true } (was PreloadAllModules)
     ),
+    provideClientHydration(),
   ],
 };
