@@ -1,6 +1,7 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { provideRouter, withComponentInputBinding, withPreloading } from '@angular/router';
+import { TitleStrategy, provideRouter, withComponentInputBinding, withPreloading } from '@angular/router';
+import { SeoTitleStrategy } from './seo/seo-strategy';
 import { routes } from './app.routes';
 import { SelectivePreload } from './selective-preload';
 import { authInterceptor, timingInterceptor } from './http/interceptors';
@@ -20,5 +21,6 @@ export const appConfig: ApplicationConfig = {
       withPreloading(SelectivePreload), // Lesson 70: preload only routes with data: { preload: true } (was PreloadAllModules)
     ),
     provideClientHydration(),
+    { provide: TitleStrategy, useClass: SeoTitleStrategy },   // Lesson 75: title + SEO tags after every navigation
   ],
 };
