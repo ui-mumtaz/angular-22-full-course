@@ -14,7 +14,6 @@ function setup(interceptors: HttpInterceptorFn[] = []) {
 }
 
 const fail = (status: number, body: object | null = null) => [body, { status, statusText: 'Error' }] as const;
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 describe('friendly()', () => {
   it('maps statuses to messages users understand', () => {
@@ -27,14 +26,19 @@ describe('friendly()', () => {
 });
 
 describe('retryInterceptor', () => {
+  afterEach(() => vi.useRealTimers());
+
   it('retries a 503 twice (3 requests in total), then gives up', async () => {
+    vi.useFakeTimers();   // Lesson 79: no real waiting (it used to wait 1.6 s)
     const { http, ctrl } = setup([retryInterceptor]);
     let error: HttpErrorResponse | undefined;
     http.get(URL).subscribe({ error: (e) => (error = e) });
     ctrl.expectOne(URL).flush(...fail(503));
-    await wait(550);
+    await vi.advanceTimersByTimeAsync(499);
+    ctrl.expectNone(URL);                        // not yet: the first retry waits 500 ms
+    await vi.advanceTimersByTimeAsync(1);
     ctrl.expectOne(URL).flush(...fail(503));
-    await wait(1050);
+    await vi.advanceTimersByTimeAsync(1000);
     ctrl.expectOne(URL).flush(...fail(503));
     expect(error?.status).toBe(503);
     ctrl.verify();
@@ -54,6 +58,15 @@ describe('retryInterceptor', () => {
     http.post(URL, {}).subscribe({ error: () => undefined });
     ctrl.expectOne(URL).flush(...fail(503));
     ctrl.verify();
+  });
+});
+
+describe('Notifier', () => {
+  it('does not show a message that is already on screen', () => {
+    const notifier = TestBed.inject(Notifier);
+    notifier.show('Check your internet connection.');
+    notifier.show('Check your internet connection.');
+    expect(notifier.messages()).toEqual(['Check your internet connection.']);
   });
 });
 
