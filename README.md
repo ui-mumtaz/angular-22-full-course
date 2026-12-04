@@ -52,6 +52,7 @@ Brand colours live in `src/tailwind.css` (`@theme`: `--color-brand`, `--color-in
 | 15.3 | #74 | Incremental hydration: `hydrate on viewport / interaction / hover / idle / timer / when / never`, the main content rendered on the server, code loaded on the trigger, early clicks replayed, nested blocks, client navigation uses the `on` triggers · `/defer` now uses `on viewport; prefetch on idle; hydrate on viewport` | `L15.3-end` |
 | 15.4 | #75 | SEO: `Meta.updateTag` (description, Open Graph, `twitter:card`), canonical link, JSON-LD for products, a custom `TitleStrategy` so no stale tags stay after navigation, `removeTag` for `og:image`, `robots.txt` + `sitemap.xml` · check: `curl` a product page | `L15.4-end` |
 | 16.1 | #76 | Vitest setup: the `@angular/build:unit-test` builder, `ng test` watch mode and `--watch=false`, `--include` / `--filter` / `--list-tests`, reading a failure (`totalPrice` and 29.979999999999997), coverage with `@vitest/coverage-v8` + `coverageInclude` + an 80% threshold, happy-dom vs jsdom, the Jasmine → Vitest schematic · run: `npm run test:ci` | `L16.1-end` |
+| 16.2 | #77 | Testing services: `TestBed.inject` (not `new`: NG0203), a typed fake `ProductApi` with `useValue` + `vi.fn`, `toHaveBeenCalledWith` / `mockReturnValue` for the error path, `vi.spyOn` on a real service, `TestBed.tick()` for effects, `localStorage.clear()` against state leaks, `await` async methods · `state/wishlist.store.spec.ts` | `L16.2-end` |
 
 ## Tools
 
