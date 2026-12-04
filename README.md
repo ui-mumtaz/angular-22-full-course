@@ -50,6 +50,7 @@ Brand colours live in `src/tailwind.css` (`@theme`: `--color-brand`, `--color-in
 | 15.1 | #72 | SSR setup: `ng add @angular/ssr`, render modes per route (Prerender · Server · Client), `getPrerenderParams` (3 best sellers), `localStorage` pages on the client, `allowedHosts`, a real 404 with `RESPONSE_INIT` · run: `npm run build` then `npm run serve:ssr:angular-22-full-course` | `L15.1-end` |
 | 15.2 | #73 | Hydration: `provideClientHydration()`, the dev console report, NG0500 from invalid HTML (`<tbody>`) and DOM moves, `ngSkipHydration`, browser-only code in `afterNextRender`, event replay, the HTTP transfer cache · page: `/hydration` | `L15.2-end` |
 | 15.3 | #74 | Incremental hydration: `hydrate on viewport / interaction / hover / idle / timer / when / never`, the main content rendered on the server, code loaded on the trigger, early clicks replayed, nested blocks, client navigation uses the `on` triggers · `/defer` now uses `on viewport; prefetch on idle; hydrate on viewport` | `L15.3-end` |
+| 15.4 | #75 | SEO: `Meta.updateTag` (description, Open Graph, `twitter:card`), canonical link, JSON-LD for products, a custom `TitleStrategy` so no stale tags stay after navigation, `removeTag` for `og:image`, `robots.txt` + `sitemap.xml` · check: `curl` a product page | `L15.4-end` |
 
 ## Tools
 
