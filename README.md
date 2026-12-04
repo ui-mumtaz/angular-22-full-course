@@ -48,6 +48,7 @@ Brand colours live in `src/tailwind.css` (`@theme`: `--color-brand`, `--color-in
 | 14.4 | #70 | Lazy loading & bundles: read the build, budgets, `--stats-json`, keep `@ngrx/store` out of main (−15.4 kB), `import()` on click (158 B chunk), tree shaking, custom `SelectivePreload` (35 → 5 files) | `L14.4-end` |
 | 14.5 | #71 | Profiling: `enableProfiling()` → the "🅰️ Angular" track in DevTools, a template method (runs every click) vs `computed()` (runs once), `@for` track by object vs by id (1000 rows rebuilt vs kept) | `L14.5-end` |
 | 15.1 | #72 | SSR setup: `ng add @angular/ssr`, render modes per route (Prerender · Server · Client), `getPrerenderParams` (3 best sellers), `localStorage` pages on the client, `allowedHosts`, a real 404 with `RESPONSE_INIT` · run: `npm run build` then `npm run serve:ssr:angular-22-full-course` | `L15.1-end` |
+| 15.2 | #73 | Hydration: `provideClientHydration()`, the dev console report, NG0500 from invalid HTML (`<tbody>`) and DOM moves, `ngSkipHydration`, browser-only code in `afterNextRender`, event replay, the HTTP transfer cache · page: `/hydration` | `L15.2-end` |
 
 ## Tools
 
