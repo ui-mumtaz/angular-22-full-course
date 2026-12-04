@@ -49,6 +49,7 @@ Brand colours live in `src/tailwind.css` (`@theme`: `--color-brand`, `--color-in
 | 14.5 | #71 | Profiling: `enableProfiling()` → the "🅰️ Angular" track in DevTools, a template method (runs every click) vs `computed()` (runs once), `@for` track by object vs by id (1000 rows rebuilt vs kept) | `L14.5-end` |
 | 15.1 | #72 | SSR setup: `ng add @angular/ssr`, render modes per route (Prerender · Server · Client), `getPrerenderParams` (3 best sellers), `localStorage` pages on the client, `allowedHosts`, a real 404 with `RESPONSE_INIT` · run: `npm run build` then `npm run serve:ssr:angular-22-full-course` | `L15.1-end` |
 | 15.2 | #73 | Hydration: `provideClientHydration()`, the dev console report, NG0500 from invalid HTML (`<tbody>`) and DOM moves, `ngSkipHydration`, browser-only code in `afterNextRender`, event replay, the HTTP transfer cache · page: `/hydration` | `L15.2-end` |
+| 15.3 | #74 | Incremental hydration: `hydrate on viewport / interaction / hover / idle / timer / when / never`, the main content rendered on the server, code loaded on the trigger, early clicks replayed, nested blocks, client navigation uses the `on` triggers · `/defer` now uses `on viewport; prefetch on idle; hydrate on viewport` | `L15.3-end` |
 
 ## Tools
 
