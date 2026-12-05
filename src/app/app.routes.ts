@@ -49,6 +49,7 @@ export const routes: Routes = [
   { path: 'hydration', loadComponent: () => import('./ssr/hydration-demo'), title: 'My Shop – Hydration' },
   { path: 'material', loadComponent: () => import('./styling/material-demo'), title: 'My Shop – Material' },
   { path: 'material-table', loadComponent: () => import('./styling/product-table'), title: 'My Shop – Material table' },
+  { path: 'tailwind', loadComponent: () => import('./styling/tailwind-lab'), title: 'My Shop – Tailwind lab' },
   { path: 'contact', loadComponent: () => import('./forms/contact-form'), title: 'My Shop – Contact us' },
   { path: 'login', loadComponent: () => import('./login-page'), title: 'Login' },
   { path: 'about', loadComponent: () => import('./about-page'), canActivate: [authGuard], title: 'My Shop – About us' },   // logged-in only

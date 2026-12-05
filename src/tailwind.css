@@ -1,6 +1,17 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-brand: #e23d5b;   /* → bg-brand, text-brand, border-brand, decoration-brand, … */
   --color-ink: #0d1726;     /* → bg-ink, text-ink, … */
+  --font-display: Georgia, 'Times New Roman', serif;   /* → font-display */
+  --breakpoint-3xl: 120rem;                             /* → 3xl:… at 1920px */
+}
+
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
 }
