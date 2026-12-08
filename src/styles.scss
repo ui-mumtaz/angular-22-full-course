@@ -19,7 +19,7 @@ html {
       density: 0,
     )
   );
-  @include mat.button-overrides((filled-container-color: var(--color-brand)));
+  @include mat.button-overrides((filled-container-color: var(--color-brand), filled-label-text-color: white));
 }
 
 body {
