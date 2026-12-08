@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import TailwindLab from './tailwind-lab';
 
 describe('TailwindLab', () => {
-  afterEach(() => document.documentElement.classList.remove('dark'));
+  afterEach(() => { document.documentElement.classList.remove('dark'); localStorage.clear(); });
 
   it('gives each stock badge its full class names', async () => {
     const fixture = TestBed.createComponent(TailwindLab);

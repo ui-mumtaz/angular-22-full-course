@@ -1,4 +1,5 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { Theme } from '../theme/theme';
 
 type Stock = 'in' | 'low' | 'out';
 interface Card { id: number; title: string; price: number; stock: Stock }
@@ -24,7 +25,7 @@ const STOCK_LABEL: Record<Stock, string> = { in: 'In stock', low: 'Only 3 left',
       <div class="mb-6 flex items-center justify-between">
         <h1 class="font-display text-3xl font-bold text-ink dark:text-white">Today's picks</h1>
         <button id="theme-toggle" class="focus-ring rounded-lg border border-slate-300 px-4 py-2 text-ink dark:border-slate-600 dark:text-white"
-          (click)="toggleDark()">{{ dark() ? 'Light' : 'Dark' }} mode</button>
+          (click)="toggleDark()">{{ theme.dark() ? 'Light' : 'Dark' }} mode</button>
       </div>
 
       <section id="cards" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 3xl:grid-cols-4">
@@ -76,13 +77,12 @@ export default class TailwindLab {
   protected readonly cards = CARDS;
   protected readonly badge = STOCK_BADGE;
   protected readonly label = STOCK_LABEL;
-  protected readonly dark = signal(false);
+  protected readonly theme = inject(Theme);
   protected readonly picked = signal(1);
   protected readonly fav = signal(false);
   protected readonly open = signal(false);
 
   toggleDark() {
-    this.dark.set(!this.dark());
-    document.documentElement.classList.toggle('dark', this.dark());
+    this.theme.mode.set(this.theme.dark() ? 'light' : 'dark');   // Lesson 82: the app-wide Theme service
   }
 }
