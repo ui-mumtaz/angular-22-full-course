@@ -7,7 +7,7 @@ import { AuthService } from './auth';
 describe('lazy routes', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
-    TestBed.inject(AuthService).login('Mumtaz', 'admin');   // About and Admin are guarded since Lesson 45
+    TestBed.inject(AuthService).signInAs('Mumtaz', 'admin');   // About and Admin are guarded since Lesson 45
   });
 
   it('loads the About page with loadComponent', async () => {

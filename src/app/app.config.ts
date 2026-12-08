@@ -1,4 +1,5 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { AuthService } from './auth';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { TitleStrategy, provideRouter, withComponentInputBinding, withPreloading } from '@angular/router';
 import { SeoTitleStrategy } from './seo/seo-strategy';
@@ -22,5 +23,6 @@ export const appConfig: ApplicationConfig = {
     ),
     provideClientHydration(),
     { provide: TitleStrategy, useClass: SeoTitleStrategy },   // Lesson 75: title + SEO tags after every navigation
+    provideAppInitializer(() => inject(AuthService).restore()),   // Lesson 83: the app waits until a saved token is checked
   ],
 };
