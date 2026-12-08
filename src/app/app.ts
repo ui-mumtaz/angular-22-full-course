@@ -2,6 +2,8 @@ import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Notifier } from './http/errors';
 import { Theme } from './theme/theme';
+import { AuthService } from './auth';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-root',
@@ -18,7 +20,13 @@ import { Theme } from './theme/theme';
         routerLinkActive="font-semibold underline decoration-brand decoration-2 underline-offset-8">Contact</a>
       <a class="px-1 text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white" routerLink="/admin"
         routerLinkActive="font-semibold underline decoration-brand decoration-2 underline-offset-8">Admin</a>
-      <select id="theme" class="ml-auto mb-2 rounded-lg border border-slate-300 px-2 py-1 dark:border-slate-600 dark:bg-slate-900 dark:text-white" [value]="theme.mode()"
+      @if (auth.user(); as u) {
+        <span class="ml-auto pb-2 text-sm text-slate-600 dark:text-slate-300">Hi, {{ u.name }}</span>
+        <button class="pb-2 text-sm text-brand" (click)="logout()">Log out</button>
+      } @else {
+        <a class="ml-auto px-1 text-slate-700 dark:text-slate-300" routerLink="/login">Log in</a>
+      }
+      <select id="theme" class="mb-2 rounded-lg border border-slate-300 px-2 py-1 dark:border-slate-600 dark:bg-slate-900 dark:text-white" [value]="theme.mode()"
         (change)="theme.mode.set($any($event.target).value)" aria-label="Theme">
         <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
       </select>
@@ -38,4 +46,11 @@ import { Theme } from './theme/theme';
 export class App {
   protected readonly notifier = inject(Notifier);
   protected readonly theme = inject(Theme);
+  protected readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+
+  protected logout(): void {
+    this.auth.logout();
+    this.router.navigateByUrl('/');
+  }
 }
