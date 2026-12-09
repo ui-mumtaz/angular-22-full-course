@@ -3,10 +3,13 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from './app.routes';
 import { AuthService } from './auth';
+import { TokenStore } from './http/interceptors';
+import { fakeJwt } from './testing/fake-jwt';
 
 describe('lazy routes', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    TestBed.inject(TokenStore).token.set(fakeJwt(30));             // Lesson 18.3: guards also check the token
     TestBed.inject(AuthService).signInAs('Mumtaz', 'admin');   // About and Admin are guarded since Lesson 45
   });
 

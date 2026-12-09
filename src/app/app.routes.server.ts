@@ -13,7 +13,9 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'shop-cart', renderMode: RenderMode.Client },
   { path: 'ngrx-cart', renderMode: RenderMode.Client },
   { path: 'about', renderMode: RenderMode.Client },
-  { path: 'admin/**', renderMode: RenderMode.Client },   // Lesson 83: the server has no token, so it would redirect to /login
+  { path: 'admin/**', renderMode: RenderMode.Client },
+  { path: 'login', renderMode: RenderMode.Client },       // Lesson 18.3: guestGuard needs the saved token
+  { path: 'forbidden', renderMode: RenderMode.Client },   // Lesson 83: the server has no token, so it would redirect to /login
   // everything else, including unknown URLs: rendered on the server, per request
   { path: '**', renderMode: RenderMode.Server },
 ];
