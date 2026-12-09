@@ -3,7 +3,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HomePage, NotFoundPage, ProductsPage } from './pages';      // ⚠ no static import of AboutPage
 import { productResolver } from './product-resolvers';
 import { PRODUCT_ROUTES } from './product/product.routes';
-import { adminMatchGuard, authGuard } from './auth';
+import { adminMatchGuard, authGuard, guestGuard } from './auth';
 import { authInterceptor, baseUrlInterceptor, cacheInterceptor, timingInterceptor } from './http/interceptors';
 
 export const routes: Routes = [
@@ -51,7 +51,8 @@ export const routes: Routes = [
   { path: 'material-table', loadComponent: () => import('./styling/product-table'), title: 'My Shop – Material table' },
   { path: 'tailwind', loadComponent: () => import('./styling/tailwind-lab'), title: 'My Shop – Tailwind lab' },
   { path: 'contact', loadComponent: () => import('./forms/contact-form'), title: 'My Shop – Contact us' },
-  { path: 'login', loadComponent: () => import('./login-page'), title: 'Login' },
+  { path: 'login', loadComponent: () => import('./login-page'), canActivate: [guestGuard], title: 'Login' },
+  { path: 'forbidden', loadComponent: () => import('./forbidden-page'), title: 'No access' },   // Lesson 18.3
   { path: 'about', loadComponent: () => import('./about-page'), canActivate: [authGuard], title: 'My Shop – About us' },   // logged-in only
   {
     path: 'admin',
