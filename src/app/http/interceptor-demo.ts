@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { HttpClient, HttpContext } from '@angular/common/http';
-import { SKIP_AUTH, TokenStore } from './interceptors';
+import { API, SKIP_AUTH, TokenStore } from './interceptors';
 
 interface Echo { headers: Record<string, string>; }
 
@@ -12,6 +12,7 @@ interface Echo { headers: Record<string, string>; }
     <div class="mt-4 flex flex-wrap gap-2">
       <button class="rounded-lg border border-slate-300 px-3 py-1.5" (click)="echo(false)">Call httpbin</button>
       <button class="rounded-lg border border-slate-300 px-3 py-1.5" (click)="echo(true)">Call with SKIP_AUTH</button>
+      <button class="rounded-lg border border-slate-300 px-3 py-1.5" (click)="me()">Call our API (/auth/me)</button>
       <button class="rounded-lg border border-slate-300 px-3 py-1.5" (click)="product()">GET /api/products/1</button>
       <button class="rounded-lg border border-slate-300 px-3 py-1.5" (click)="store.token.set('token-2')">New token</button>
     </div>
@@ -31,6 +32,13 @@ export default class InterceptorDemo {
     this.http.get<Echo>('https://httpbin.org/headers', { context }).subscribe((r) =>
       this.add(`Authorization: ${r.headers['Authorization'] ?? '(none)'}`),
     );
+  }
+
+  protected me(): void {
+    this.http.get<{ firstName: string; role: string }>(`${API}/auth/me`).subscribe({
+      next: (u) => this.add(`/auth/me → ${u.firstName} · ${u.role}`),
+      error: (e) => this.add(`/auth/me → ${e.status ?? e.message} ${e.error?.message ?? ''}`),
+    });
   }
 
   protected product(): void {

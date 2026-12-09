@@ -3,7 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { CanActivateFn, CanMatchFn, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { TokenStore } from './http/interceptors';
+import { API, TokenStore } from './http/interceptors';
 
 export interface User {
   name: string;
@@ -26,7 +26,6 @@ interface Me {
   role: 'admin' | 'moderator' | 'user';
 }
 
-const API = 'https://dummyjson.com';
 const KEY = 'token';
 
 /** The payload of a JWT: the middle part, base64url-encoded JSON. Anyone can read it. */
@@ -35,9 +34,13 @@ export function readToken(token: string): { exp: number; iat: number; username: 
   return JSON.parse(atob(part));
 }
 
-/** exp is in SECONDS since 1970; Date.now() is in MILLISECONDS. */
+/** exp is in SECONDS since 1970; Date.now() is in MILLISECONDS. A token we can't read counts as expired. */
 export function isExpired(token: string, now = Date.now()): boolean {
-  return readToken(token).exp * 1000 <= now;
+  try {
+    return readToken(token).exp * 1000 <= now;
+  } catch {
+    return true;
+  }
 }
 
 @Service()
@@ -77,7 +80,7 @@ export class AuthService {
 
   logout(): void {
     this._user.set(null);
-    this.tokens.token.set('demo-token');
+    this.tokens.token.set(null);
     if (this.browser) localStorage.removeItem(KEY);
   }
 

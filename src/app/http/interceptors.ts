@@ -1,23 +1,51 @@
 import { Service, inject, signal } from '@angular/core';
-import { HttpContextToken, HttpEventType, HttpInterceptorFn, HttpResponse } from '@angular/common/http';
-import { of, tap } from 'rxjs';
+import { HttpContextToken, HttpErrorResponse, HttpEventType, HttpInterceptorFn, HttpResponse } from '@angular/common/http';
+import { Router } from '@angular/router';
+import { catchError, of, tap, throwError } from 'rxjs';
+import { AuthService } from '../auth';
 
 /** Per-request flag: `new HttpContext().set(SKIP_AUTH, true)` sends that one request without a token. */
 export const SKIP_AUTH = new HttpContextToken<boolean>(() => false);
 
-/** Where the token lives. A real app sets it after login. */
+/** Our own API. Only requests to this origin get the token. */
+export const API = 'https://dummyjson.com';
+
+/** Where the token lives: null while nobody is logged in. */
 @Service()
 export class TokenStore {
-  readonly token = signal('demo-token');
+  readonly token = signal<string | null>(null);
 }
 
-/** Adds `Authorization: Bearer <token>` to every request (requests are immutable → clone). */
-export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  if (req.context.get(SKIP_AUTH)) {
-    return next(req);                                        // public request: pass it on unchanged
+/** True only for full URLs on our API's origin (a relative URL or another site: false). */
+export function isOurApi(url: string): boolean {
+  try {
+    return new URL(url).origin === API;
+  } catch {
+    return false;
   }
-  const store = inject(TokenStore);                          // inject() works inside an interceptor
-  return next(req.clone({ setHeaders: { Authorization: `Bearer ${store.token()}` } }));
+}
+
+/**
+ * Adds `Authorization: Bearer <token>`, but only when there is a token, only for our API,
+ * and not when the request asks for SKIP_AUTH. A 401 from our API means the session is over.
+ */
+export const authInterceptor: HttpInterceptorFn = (req, next) => {
+  const token = inject(TokenStore).token();
+  if (!token || req.context.get(SKIP_AUTH) || !isOurApi(req.url)) {
+    return next(req);                                        // pass it on unchanged
+  }
+  const auth = inject(AuthService);                          // inject() here, not inside catchError (NG0203)
+  const router = inject(Router);
+  return next(req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })).pipe(
+    catchError((err: unknown) => {
+      if (err instanceof HttpErrorResponse && err.status === 401) {
+        auth.logout();                                       // the session is over: forget the token
+        // and ask for a new login
+        router.navigate(['/login'], { queryParams: { returnUrl: router.url } });
+      }
+      return throwError(() => err);
+    }),
+  );
 };
 
 /** Logs how long each request takes, by looking at the response on its way back. */
@@ -46,7 +74,7 @@ export const clearHttpCache = (): void => cache.clear();
  * so the interceptors after it (and the server) are skipped: keep it AFTER authInterceptor.
  */
 export const cacheInterceptor: HttpInterceptorFn = (req, next) => {
-  if (req.method !== 'GET') return next(req);
+  if (req.method !== 'GET' || req.headers.has('Authorization')) return next(req);   // private answers: never cached
   const hit = cache.get(req.urlWithParams);
   if (hit) return of(hit.clone());
   return next(req).pipe(
