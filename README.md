@@ -1,4 +1,4 @@
-# Angular 22 Full Course (English) | Zero to Advanced
+# Angular 22 Full Course | Zero to Advanced
 
 Code for the free **Angular 22 – Zero to Advanced** YouTube course by AI Learning Stack.
 Each lesson is merged into `main` through its own pull request and tagged `L<module>.<lesson>-end`,
