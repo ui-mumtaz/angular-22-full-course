@@ -1,0 +1,9 @@
+@reference "../../../tailwind.css";
+
+.nav-link {
+  @apply rounded-md px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100;
+
+  &.active {
+    @apply bg-indigo-50 text-indigo-700;
+  }
+}
