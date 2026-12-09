@@ -13,6 +13,16 @@ npm start
 **Stack:** Angular CLI 22.2.4 · standalone components · signals · Tailwind CSS 4 (`ng add tailwindcss`) + SCSS.
 Brand colours live in `src/tailwind.css` (`@theme`: `--color-brand`, `--color-ink`).
 
+## The Module 19 project
+
+From Lesson 19.1 the course builds a second app, **TaskFlow**, a task manager, in its own folder:
+
+```bash
+cd task-manager
+npm install
+npm start
+```
+
 ## Lessons
 
 | Lesson | Video | Topic | Tag |
@@ -62,6 +72,7 @@ Brand colours live in `src/tailwind.css` (`@theme`: `--color-brand`, `--color-in
 | 18.2 | #84 | Auth interceptor: no token → no header (`TokenStore` starts as `null`), the token only for our API (`isOurApi`: `new URL(url).origin === API`, not `startsWith`), answers with a token are never cached, `inject()` at the top (not inside `catchError`: NG0203), a 401 from our API → `logout()` + `/login?returnUrl=…`, an unreadable stored token counts as expired, `auth-interceptor.spec.ts` | `L18.2-end` |
 | 18.3 | #85 | Route protection with real users: `hasSession()` = a user **and** a token that hasn't expired (an expired token logs out), `adminMatchGuard` → `/login` with the full deep link built from the `canMatch` segments, a logged-in user with the wrong role → `/forbidden` ("No access") instead of a login loop, `guestGuard` keeps logged-in users off `/login`, guards return a `UrlTree` (never `navigate()`), `navigateByUrl(returnUrl)` stays inside the app, `testing/fake-jwt.ts` | `L18.3-end` |
 | 18.4 | #86 | Refresh tokens: the login's `refreshToken` is saved, `refresh()` trades it at `POST /auth/refresh` (sent with `SKIP_AUTH`) for a new access **and** refresh token, a 401 → one refresh → the same request again with the **new** token (not the old clone), parallel 401s share one refresh promise, a 401 that arrives after the refresh just retries, only a failed refresh logs out (and the caller still gets the 401), `restore()` and the guards refresh an expired access token instead of logging out, `auth-refresh.spec.ts` | `L18.4-end` |
+| 19.1 | #87 | **Project: TaskFlow** (a new app in [`task-manager/`](task-manager)): `ng new --style=scss`, `ng add tailwindcss`, `core` / `features` / `shared` folders, a header with `routerLinkActive`, `@reference` for `@apply` in component styles, lazy pages with titles, `redirectTo` + `pathMatch: 'full'`, `**` last, `withComponentInputBinding()`, app-shell tests | `L19.1-end` |
 
 ## Tools
 
