@@ -97,20 +97,37 @@ export class AuthService {
   }
 }
 
+// Lesson 18.3: one question for every guard: is there a user AND a token that still works?
+function hasSession(auth: AuthService, tokens: TokenStore): boolean {
+  const token = tokens.token();
+  if (auth.isLoggedIn() && token && !isExpired(token)) return true;
+  if (auth.isLoggedIn()) auth.logout();                // the token ran out while the user was here
+  return false;
+}
+
+function toLogin(router: Router, returnUrl: string) {
+  return router.createUrlTree(['/login'], { queryParams: { returnUrl } });
+}
+
 // Pages: logged-in users only; otherwise → /login?returnUrl=…
 export const authGuard: CanActivateFn = (_route, state) => {
-  const auth = inject(AuthService);
   const router = inject(Router);
-  return auth.isLoggedIn()
-    ? true
-    : router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
+  return hasSession(inject(AuthService), inject(TokenStore)) ? true : toLogin(router, state.url);
 };
 
 // Lazy sections: admins only, decided BEFORE the section's code is downloaded
-export const adminMatchGuard: CanMatchFn = () => {
+export const adminMatchGuard: CanMatchFn = (_route, segments) => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  return auth.isAdmin()
-    ? true
-    : router.createUrlTree(['/login'], { queryParams: { returnUrl: '/admin' } });
+  if (!hasSession(auth, inject(TokenStore))) {
+    return toLogin(router, '/' + segments.map((s) => s.path).join('/'));   // keeps /admin/orders
+  }
+  return auth.isAdmin() ? true : router.createUrlTree(['/forbidden']);       // logged in, wrong role
+};
+
+// The login page: someone who is already logged in goes where they were heading
+export const guestGuard: CanActivateFn = (route) => {
+  const router = inject(Router);
+  if (!hasSession(inject(AuthService), inject(TokenStore))) return true;
+  return router.parseUrl(route.queryParamMap.get('returnUrl') ?? '/');
 };
