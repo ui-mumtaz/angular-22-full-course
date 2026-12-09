@@ -1,9 +1,9 @@
 import { PLATFORM_ID, Service, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { CanActivateFn, CanMatchFn, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { API, TokenStore } from './http/interceptors';
+import { API, SKIP_AUTH, TokenStore } from './http/interceptors';
 
 export interface User {
   name: string;
@@ -27,6 +27,9 @@ interface Me {
 }
 
 const KEY = 'token';
+const REFRESH_KEY = 'refresh';
+/** How long a new access token lives (dummyjson: expiresInMins). */
+export const TOKEN_MINUTES = 30;
 
 /** The payload of a JWT: the middle part, base64url-encoded JSON. Anyone can read it. */
 export function readToken(token: string): { exp: number; iat: number; username: string } {
@@ -57,9 +60,49 @@ export class AuthService {
   /** POST username + password → token → GET /auth/me for the role. Throws on 400. */
   async login(username: string, password: string): Promise<void> {
     const res = await firstValueFrom(
-      this.http.post<LoginResponse>(`${API}/auth/login`, { username, password, expiresInMins: 30 }),
+      this.http.post<LoginResponse>(`${API}/auth/login`, { username, password, expiresInMins: TOKEN_MINUTES }),
     );
+    this.saveRefresh(res.refreshToken);
     await this.useToken(res.accessToken);
+  }
+
+  private refreshing: Promise<void> | null = null;
+
+  /** Lesson 18.4: trade the refresh token for a new access token. Callers at the same time share ONE request. */
+  refresh(): Promise<void> {
+    this.refreshing ??= this.refreshOnce().finally(() => (this.refreshing = null));
+    return this.refreshing;
+  }
+
+  /** A usable access token? An expired one gets ONE refresh. false = the session is really over. */
+  async ensureToken(): Promise<boolean> {
+    const token = this.tokens.token();
+    if (token && !isExpired(token)) return true;
+    try {
+      await this.refresh();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private async refreshOnce(): Promise<void> {
+    const refreshToken = this.browser ? localStorage.getItem(REFRESH_KEY) : null;
+    if (!refreshToken) throw new Error('no refresh token');
+    const res = await firstValueFrom(
+      this.http.post<{ accessToken: string; refreshToken: string }>(
+        `${API}/auth/refresh`,
+        { refreshToken, expiresInMins: TOKEN_MINUTES },
+        { context: new HttpContext().set(SKIP_AUTH, true) },   // no access token needed, and never a refresh for the refresh
+      ),
+    );
+    this.saveRefresh(res.refreshToken);
+    this.tokens.token.set(res.accessToken);
+    if (this.browser) localStorage.setItem(KEY, res.accessToken);
+  }
+
+  private saveRefresh(token: string): void {
+    if (this.browser) localStorage.setItem(REFRESH_KEY, token);
   }
 
   /** On app start: a saved token that hasn't expired logs the user back in. */
@@ -67,12 +110,9 @@ export class AuthService {
     if (!this.browser) return;
     const saved = localStorage.getItem(KEY);
     if (!saved) return;
-    if (isExpired(saved)) {
-      this.logout();                                    // old token: forget it, no request
-      return;
-    }
     try {
-      await this.useToken(saved);
+      if (isExpired(saved)) await this.refresh();       // Lesson 18.4: old access token → ask for a new one
+      await this.useToken(this.tokens.token() ?? saved);
     } catch {
       this.logout();                                    // the server said no: forget it everywhere
     }
@@ -81,7 +121,10 @@ export class AuthService {
   logout(): void {
     this._user.set(null);
     this.tokens.token.set(null);
-    if (this.browser) localStorage.removeItem(KEY);
+    if (this.browser) {
+      localStorage.removeItem(KEY);
+      localStorage.removeItem(REFRESH_KEY);
+    }
   }
 
   /** For tests and demos: set a user without a server. */
@@ -97,11 +140,11 @@ export class AuthService {
   }
 }
 
-// Lesson 18.3: one question for every guard: is there a user AND a token that still works?
-function hasSession(auth: AuthService, tokens: TokenStore): boolean {
-  const token = tokens.token();
-  if (auth.isLoggedIn() && token && !isExpired(token)) return true;
-  if (auth.isLoggedIn()) auth.logout();                // the token ran out while the user was here
+// Lesson 18.3 + 18.4: one question for every guard: a user, and a token that works (after a refresh, if needed)?
+async function hasSession(auth: AuthService): Promise<boolean> {
+  if (!auth.isLoggedIn()) return false;
+  if (await auth.ensureToken()) return true;
+  auth.logout();                                       // no refresh token, or the server said no
   return false;
 }
 
@@ -110,24 +153,24 @@ function toLogin(router: Router, returnUrl: string) {
 }
 
 // Pages: logged-in users only; otherwise → /login?returnUrl=…
-export const authGuard: CanActivateFn = (_route, state) => {
+export const authGuard: CanActivateFn = async (_route, state) => {
   const router = inject(Router);
-  return hasSession(inject(AuthService), inject(TokenStore)) ? true : toLogin(router, state.url);
+  return (await hasSession(inject(AuthService))) ? true : toLogin(router, state.url);
 };
 
 // Lazy sections: admins only, decided BEFORE the section's code is downloaded
-export const adminMatchGuard: CanMatchFn = (_route, segments) => {
+export const adminMatchGuard: CanMatchFn = async (_route, segments) => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  if (!hasSession(auth, inject(TokenStore))) {
+  if (!(await hasSession(auth))) {
     return toLogin(router, '/' + segments.map((s) => s.path).join('/'));   // keeps /admin/orders
   }
   return auth.isAdmin() ? true : router.createUrlTree(['/forbidden']);       // logged in, wrong role
 };
 
 // The login page: someone who is already logged in goes where they were heading
-export const guestGuard: CanActivateFn = (route) => {
+export const guestGuard: CanActivateFn = async (route) => {
   const router = inject(Router);
-  if (!hasSession(inject(AuthService), inject(TokenStore))) return true;
+  if (!(await hasSession(inject(AuthService)))) return true;
   return router.parseUrl(route.queryParamMap.get('returnUrl') ?? '/');
 };

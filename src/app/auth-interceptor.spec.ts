@@ -47,7 +47,7 @@ describe('auth interceptor (Lesson 84)', () => {
     expect(isOurApi('/api/products/1')).toBe(false);
   });
 
-  it('a 401 from our API logs out and goes to /login with the return URL', async () => {
+  it('a 401 and no refresh token: logs out and goes to /login with the return URL', async () => {
     const auth = TestBed.inject(AuthService);
     const router = TestBed.inject(Router);
     const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
@@ -59,7 +59,7 @@ describe('auth interceptor (Lesson 84)', () => {
     http.get(`${API}/auth/me`).subscribe({ error: (e) => (status = e.status) });
     ctrl.expectOne(`${API}/auth/me`).flush({ message: 'Token Expired!' }, { status: 401, statusText: 'Unauthorized' });
 
-    expect(status).toBe(401);                       // the component still gets the error
+    await vi.waitFor(() => expect(status).toBe(401));   // Lesson 18.4: after the (failed) refresh attempt
     expect(auth.isLoggedIn()).toBe(false);
     expect(tokens.token()).toBeNull();
     expect(localStorage.getItem('token')).toBeNull();

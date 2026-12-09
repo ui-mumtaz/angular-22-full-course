@@ -13,6 +13,7 @@ interface Echo { headers: Record<string, string>; }
       <button class="rounded-lg border border-slate-300 px-3 py-1.5" (click)="echo(false)">Call httpbin</button>
       <button class="rounded-lg border border-slate-300 px-3 py-1.5" (click)="echo(true)">Call with SKIP_AUTH</button>
       <button class="rounded-lg border border-slate-300 px-3 py-1.5" (click)="me()">Call our API (/auth/me)</button>
+      <button class="rounded-lg border border-slate-300 px-3 py-1.5" (click)="me(); me(); me()">Call our API ×3</button>
       <button class="rounded-lg border border-slate-300 px-3 py-1.5" (click)="product()">GET /api/products/1</button>
       <button class="rounded-lg border border-slate-300 px-3 py-1.5" (click)="store.token.set('token-2')">New token</button>
     </div>
