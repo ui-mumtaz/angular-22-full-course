@@ -1,7 +1,7 @@
 import { Service, inject, signal } from '@angular/core';
 import { HttpContextToken, HttpErrorResponse, HttpEventType, HttpInterceptorFn, HttpResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { catchError, of, tap, throwError } from 'rxjs';
+import { catchError, from, of, switchMap, tap, throwError } from 'rxjs';
 import { AuthService } from '../auth';
 
 /** Per-request flag: `new HttpContext().set(SKIP_AUTH, true)` sends that one request without a token. */
@@ -30,20 +30,28 @@ export function isOurApi(url: string): boolean {
  * and not when the request asks for SKIP_AUTH. A 401 from our API means the session is over.
  */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  const token = inject(TokenStore).token();
+  const store = inject(TokenStore);
+  const token = store.token();
   if (!token || req.context.get(SKIP_AUTH) || !isOurApi(req.url)) {
     return next(req);                                        // pass it on unchanged
   }
   const auth = inject(AuthService);                          // inject() here, not inside catchError (NG0203)
   const router = inject(Router);
-  return next(req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })).pipe(
+  const authed = req.clone({ setHeaders: { Authorization: `Bearer ${token}` } });
+  return next(authed).pipe(
     catchError((err: unknown) => {
-      if (err instanceof HttpErrorResponse && err.status === 401) {
-        auth.logout();                                       // the session is over: forget the token
-        // and ask for a new login
-        router.navigate(['/login'], { queryParams: { returnUrl: router.url } });
-      }
-      return throwError(() => err);
+      if (!(err instanceof HttpErrorResponse) || err.status !== 401) return throwError(() => err);
+      // Lesson 18.4: send the request again with the token we have NOW, never with the old `authed`
+      const retry = () => next(req.clone({ setHeaders: { Authorization: `Bearer ${store.token()}` } }));
+      if (store.token() && store.token() !== token) return retry();   // another request already refreshed
+      return from(auth.refresh()).pipe(                               // all callers share ONE refresh
+        catchError(() => {                                            // only a failed REFRESH ends the session
+          auth.logout();
+          router.navigate(['/login'], { queryParams: { returnUrl: router.url } });
+          return throwError(() => err);                               // the caller still sees the 401
+        }),
+        switchMap(retry),
+      );
     }),
   );
 };
