@@ -16,19 +16,22 @@ describe('interceptors', () => {
 
   it('authInterceptor adds the token from TokenStore, and reads it on every request', () => {
     const { http, ctrl } = setup([authInterceptor]);
-    http.get('https://httpbin.org/headers').subscribe();
-    expect(ctrl.expectOne('https://httpbin.org/headers').request.headers.get('Authorization')).toBe('Bearer demo-token');
+    const url = 'https://dummyjson.com/auth/me';
+    TestBed.inject(TokenStore).token.set('token-1');
+    http.get(url).subscribe();
+    expect(ctrl.expectOne(url).request.headers.get('Authorization')).toBe('Bearer token-1');
 
     TestBed.inject(TokenStore).token.set('token-2');
-    http.get('https://httpbin.org/headers').subscribe();
-    expect(ctrl.expectOne('https://httpbin.org/headers').request.headers.get('Authorization')).toBe('Bearer token-2');
+    http.get(url).subscribe();
+    expect(ctrl.expectOne(url).request.headers.get('Authorization')).toBe('Bearer token-2');
     ctrl.verify();
   });
 
   it('SKIP_AUTH sends that one request without a token', () => {
     const { http, ctrl } = setup([authInterceptor]);
-    http.get('https://httpbin.org/headers', { context: new HttpContext().set(SKIP_AUTH, true) }).subscribe();
-    expect(ctrl.expectOne('https://httpbin.org/headers').request.headers.has('Authorization')).toBe(false);
+    TestBed.inject(TokenStore).token.set('token-1');
+    http.get('https://dummyjson.com/products/1', { context: new HttpContext().set(SKIP_AUTH, true) }).subscribe();
+    expect(ctrl.expectOne('https://dummyjson.com/products/1').request.headers.has('Authorization')).toBe(false);
     ctrl.verify();
   });
 
