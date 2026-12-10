@@ -1,63 +1,79 @@
 import { TestBed } from '@angular/core/testing';
 import { TaskStore } from './task-store';
+import { SEED, answerTaskList, httpTesting, provideTaskApiTesting, settle } from './task-api.testing';
 
-describe('TaskStore (Lesson 19.2)', () => {
-  beforeEach(() => localStorage.clear());
+describe('TaskStore over HTTP (Lesson 19.5)', () => {
+  let store: TaskStore;
 
-  it('adds a task and the counts follow on their own', () => {
-    const store = TestBed.inject(TaskStore);
-    store.add('  Write the lesson  ');
-    store.add('Record the voice');
-    expect(store.tasks().map((t) => t.title)).toEqual(['Write the lesson', 'Record the voice']);
-    expect([store.total(), store.openCount(), store.doneCount()]).toEqual([2, 2, 0]);
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: provideTaskApiTesting() });
+    store = TestBed.inject(TaskStore);
   });
 
-  it('updates counts that were already read (new array, not push)', () => {
-    const store = TestBed.inject(TaskStore);
-    expect(store.total()).toBe(0); // read first, like the template does
-    store.add('A');
-    expect(store.total()).toBe(1);
-    expect(store.doneCount()).toBe(0);
-    store.toggle(store.tasks()[0].id);
-    expect(store.doneCount()).toBe(1);
-  });
+  afterEach(() => httpTesting().verify()); // no request left unanswered
 
-  it('toggles a task without touching the old array', () => {
-    const store = TestBed.inject(TaskStore);
-    store.add('A');
-    const before = store.tasks();
-    store.toggle(before[0].id);
-    expect(store.tasks()).not.toBe(before);
-    expect(before[0].done).toBe(false);
-    expect([store.openCount(), store.doneCount()]).toEqual([0, 1]);
-  });
-
-  it('removes a task', () => {
-    const store = TestBed.inject(TaskStore);
-    store.add('A');
-    store.add('B');
-    store.remove(store.tasks()[0].id);
-    expect(store.tasks().map((t) => t.title)).toEqual(['B']);
-  });
-
-  it('saves to localStorage after the effect runs', () => {
-    const store = TestBed.inject(TaskStore);
-    store.add('Persist me');
-    expect(localStorage.getItem('taskflow.tasks')).toBeNull(); // the effect has not run yet
-    TestBed.tick();
-    expect(JSON.parse(localStorage.getItem('taskflow.tasks')!)[0].title).toBe('Persist me');
-  });
-
-  it('loads saved tasks on start', () => {
-    localStorage.setItem('taskflow.tasks', JSON.stringify([{ id: '1', title: 'Saved', done: true, createdAt: 1 }]));
-    const store = TestBed.inject(TaskStore);
-    expect(store.tasks()[0].title).toBe('Saved');
-    expect(store.doneCount()).toBe(1);
-  });
-
-  it('survives broken data in localStorage', () => {
-    localStorage.setItem('taskflow.tasks', '{oops');
-    const store = TestBed.inject(TaskStore);
+  it('loads the list from GET /api/tasks', async () => {
+    expect(store.loading()).toBe(true);
     expect(store.tasks()).toEqual([]);
+    await answerTaskList();
+    expect(store.loading()).toBe(false);
+    expect(store.tasks().map((t) => t.title)).toEqual(['Plan the store', 'Write the tests']);
+    expect([store.total(), store.openCount(), store.doneCount()]).toEqual([2, 1, 1]);
+  });
+
+  it('shows a load error instead of throwing', async () => {
+    TestBed.tick();
+    httpTesting().expectOne('/api/tasks').flush({ message: 'down' }, { status: 500, statusText: 'Server Error' });
+    await settle();
+    expect(store.tasks()).toEqual([]); // value() would throw here
+    expect(store.loadError()).toBe('Could not load your tasks.');
+  });
+
+  it('adds a task with the id the server gives it', async () => {
+    await answerTaskList();
+    const done = store.add('Ship it');
+    const req = httpTesting().expectOne({ method: 'POST', url: '/api/tasks' });
+    expect(req.request.body).toEqual({ title: 'Ship it', notes: '' });
+    expect(store.total()).toBe(2); // not before the server answers
+    req.flush({ id: 't3', title: 'Ship it', notes: '', done: false, createdAt: 3 });
+    await done;
+    expect(store.tasks().at(-1)!.id).toBe('t3');
+  });
+
+  it('toggles at once and keeps it when the server agrees', async () => {
+    await answerTaskList();
+    store.toggle('t2');
+    expect(store.doneCount()).toBe(2); // optimistic: before any answer
+    const req = httpTesting().expectOne({ method: 'PATCH', url: '/api/tasks/t2' });
+    expect(req.request.body).toEqual({ done: true });
+    req.flush({ ...SEED[1], done: true });
+    expect(store.doneCount()).toBe(2);
+    expect(store.saveError()).toBeNull();
+  });
+
+  it('undoes only the failed toggle, and shows the server message', async () => {
+    await answerTaskList();
+    store.toggle('t2'); // this one will fail
+    store.toggle('t1'); // this one will work
+    const [first, second] = httpTesting().match({ method: 'PATCH' });
+    first.flush({ message: 'The server could not save that.' }, { status: 500, statusText: 'Server Error' });
+    second.flush({ ...SEED[0], done: false });
+    expect(store.tasks().map((t) => t.done)).toEqual([false, false]); // t1's change survives
+    expect(store.saveError()).toBe('The server could not save that.');
+  });
+
+  it('puts a task back where it was when the delete fails', async () => {
+    await answerTaskList();
+    store.remove('t1');
+    expect(store.tasks().map((t) => t.id)).toEqual(['t2']);
+    httpTesting().expectOne({ method: 'DELETE', url: '/api/tasks/t1' }).flush(null, { status: 500, statusText: 'Server Error' });
+    expect(store.tasks().map((t) => t.id)).toEqual(['t1', 't2']);
+    expect(store.saveError()).toBe('Could not delete "Plan the store".');
+  });
+
+  it('finds titles that are already taken (case and spaces ignored)', async () => {
+    await answerTaskList();
+    expect(store.hasTitle('  write THE tests ')).toBe(true);
+    expect(store.hasTitle('Write the tests', 't2')).toBe(false); // its own title
   });
 });

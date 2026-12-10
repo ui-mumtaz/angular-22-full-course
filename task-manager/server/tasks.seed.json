@@ -1,0 +1,5 @@
+[
+  { "id": "t1", "title": "Plan the TaskFlow store", "notes": "Signals, computed counts.", "done": true, "createdAt": 1765350000000 },
+  { "id": "t2", "title": "Split the list into components", "notes": "TaskItem gets the task as an input.", "done": false, "createdAt": 1765350060000 },
+  { "id": "t3", "title": "Put the filter in the URL", "notes": "", "done": false, "createdAt": 1765350120000 }
+]

@@ -20,7 +20,8 @@ From Lesson 19.1 the course builds a second app, **TaskFlow**, a task manager, i
 ```bash
 cd task-manager
 npm install
-npm start
+npm run api     # from Lesson 19.5: the local API on http://localhost:3000
+npm start       # in a second terminal; /api goes to the API through proxy.conf.json
 ```
 
 ## Lessons
@@ -76,6 +77,7 @@ npm start
 | 19.2 | #88 | **TaskFlow: task model + signal store**: `Task` (createdAt as a number), `TaskStore` with a private `signal` + `asReadonly()`, `computed` counts, `add` / `toggle` / `remove` with new arrays (never `push`), an `effect` in the constructor saves to `localStorage`, safe loading with try/catch, store tests (read-first counts, `TestBed.tick()`) | `L19.2-end` |
 | 19.3 | #89 | **TaskFlow: task list UI**: a `TaskItem` component (`li[app-task-item]`, `input.required<Task>()`, `output<string>()`), data down / events up (never change an input's object), filters all / open / done in the URL (`?filter=open`) through `withComponentInputBinding()`, a guarded `active` computed, `routerLink` + `[queryParams]` + `routerLinkActive`, page tests with `RouterTestingHarness` | `L19.3-end` |
 | 19.4 | #90 | **TaskFlow: add + edit tasks**: Signal Forms add form and edit page, one shared `titleRules()` (required, spaces only, `maxLength`, duplicates), `reset()` after a save, a `linkedSignal` draft from the route `:id`, a duplicate check that skips the task being edited, an unsaved-changes `CanDeactivateFn` (`dirty()` + `confirm`), form tests with `RouterTestingHarness` | `L19.4-end` |
+| 19.5 | #91 | **TaskFlow: a real API**: a local API (`server/api.mjs`, `npm run api`) behind a dev-server proxy (`proxy.conf.json`; a missing proxy gives status 200 + "Http failure during parsing"), the store loads with `httpResource` (`hasValue()` before `value()`: it throws in an error state, even with `defaultValue`), loading / error / Try again states, `add` and `update` wait for the server, `toggle` and `remove` are optimistic and undo only the task that failed, server errors (409) under the field, no false "Task not found" before the list is loaded, tests with `HttpTestingController` (`TestBed.tick()` before `expectOne`) | `L19.5-end` |
 
 ## Tools
 
