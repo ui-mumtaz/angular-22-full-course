@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse, httpResource } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { Task, TaskDraft } from './task.model';
+import { AuthService } from '../../core/auth/auth.service';
 
 const API = '/api/tasks';
 
@@ -13,9 +14,10 @@ export function messageOf(error: unknown, fallback: string): string {
 @Injectable({ providedIn: 'root' })
 export class TaskStore {
   private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
 
-  /** GET /api/tasks: loads once, and again on reload(). */
-  private readonly list = httpResource<Task[]>(() => API, { defaultValue: [] });
+  /** GET /api/tasks for the user who is logged in. No user → no request, and the list is empty. */
+  private readonly list = httpResource<Task[]>(() => (this.auth.user() ? API : undefined), { defaultValue: [] });
 
   /** Never read list.value() directly: it throws while the resource is in an error state. */
   readonly tasks = computed(() => (this.list.hasValue() ? this.list.value() : []));

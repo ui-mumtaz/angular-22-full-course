@@ -3,7 +3,7 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
 import { TaskStore } from './task-store';
-import { answerTaskList, httpTesting, provideTaskApiTesting } from './task-api.testing';
+import { answerTaskList, httpTesting, provideTaskApiTesting, logIn } from './task-api.testing';
 
 describe('TaskListPage', () => {
   let harness: RouterTestingHarness;
@@ -13,6 +13,7 @@ describe('TaskListPage', () => {
     TestBed.configureTestingModule({
       providers: [provideRouter(routes, withComponentInputBinding()), provideTaskApiTesting()],
     });
+    logIn(); // Lesson 19.6: the list only loads for a user
     store = TestBed.inject(TaskStore);
     await answerTaskList(); // 'Plan the store' (done) + 'Write the tests'
     harness = await RouterTestingHarness.create();
