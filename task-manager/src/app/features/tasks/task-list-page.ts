@@ -1,10 +1,14 @@
-import { Component, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, computed, inject, input } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TaskStore } from './task-store';
+import { TaskItem } from './task-item';
+
+export type TaskFilter = 'all' | 'open' | 'done';
+const FILTERS: TaskFilter[] = ['all', 'open', 'done'];
 
 @Component({
   selector: 'app-task-list-page',
-  imports: [RouterLink],
+  imports: [RouterLink, RouterLinkActive, TaskItem],
   template: `
     <h1 class="text-2xl font-bold">Tasks</h1>
     <p class="mt-1 text-sm text-slate-600" data-testid="counts">
@@ -16,21 +20,47 @@ import { TaskStore } from './task-store';
       <button class="rounded-md bg-indigo-600 px-4 py-2 font-medium text-white">Add</button>
     </form>
 
+    <nav class="mt-4 flex gap-2 text-sm" data-testid="filters">
+      @for (f of filters; track f) {
+        <a routerLink="/tasks" [queryParams]="{ filter: f === 'all' ? null : f }"
+           routerLinkActive="bg-indigo-600 text-white" [routerLinkActiveOptions]="{ exact: true }"
+           class="rounded-full border border-slate-300 px-3 py-1 capitalize">{{ f }}</a>
+      }
+    </nav>
+
     <ul class="mt-4 divide-y divide-slate-200 rounded-md border border-slate-200 bg-white">
-      @for (task of store.tasks(); track task.id) {
-        <li class="flex items-center gap-3 px-4 py-3">
-          <input type="checkbox" [checked]="task.done" (change)="store.toggle(task.id)" />
-          <a [routerLink]="['/tasks', task.id]" class="flex-1" [class.line-through]="task.done" [class.text-slate-400]="task.done">{{ task.title }}</a>
-          <button class="text-sm text-rose-600" (click)="store.remove(task.id)">Delete</button>
-        </li>
+      @for (task of visible(); track task.id) {
+        <li app-task-item [task]="task" (toggled)="store.toggle($event)" (removed)="store.remove($event)"></li>
       } @empty {
-        <li class="px-4 py-6 text-center text-slate-500">No tasks yet. Add your first one above.</li>
+        <li class="px-4 py-6 text-center text-slate-500">{{ emptyText() }}</li>
       }
     </ul>
   `,
 })
 export default class TaskListPage {
   protected readonly store = inject(TaskStore);
+  protected readonly filters = FILTERS;
+
+  /** Bound from ?filter= by withComponentInputBinding(). */
+  readonly filter = input<string | undefined>();
+
+  protected readonly active = computed<TaskFilter>(() => {
+    const f = this.filter();
+    return FILTERS.includes(f as TaskFilter) ? (f as TaskFilter) : 'all';
+  });
+
+  protected readonly visible = computed(() => {
+    const tasks = this.store.tasks();
+    switch (this.active()) {
+      case 'open': return tasks.filter((t) => !t.done);
+      case 'done': return tasks.filter((t) => t.done);
+      default: return tasks;
+    }
+  });
+
+  protected readonly emptyText = computed(() =>
+    this.store.total() === 0 ? 'No tasks yet. Add your first one above.' : `No ${this.active()} tasks.`,
+  );
 
   protected addFrom(input: HTMLInputElement): void {
     if (!input.value.trim()) return;
