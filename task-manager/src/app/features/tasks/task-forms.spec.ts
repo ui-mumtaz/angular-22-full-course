@@ -4,21 +4,22 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
 import { TaskStore } from './task-store';
+import { answerTaskList, httpTesting, provideTaskApiTesting, settle } from './task-api.testing';
 
-describe('Task forms', () => {
+describe('Task forms over HTTP', () => {
   let harness: RouterTestingHarness;
   let store: TaskStore;
 
   beforeEach(async () => {
-    localStorage.clear();
     TestBed.configureTestingModule({
-      providers: [provideRouter(routes, withComponentInputBinding())],
+      providers: [provideRouter(routes, withComponentInputBinding()), provideTaskApiTesting()],
     });
     store = TestBed.inject(TaskStore);
-    store.add('Plan the store');
-    store.add('Write the tests');
+    await answerTaskList(); // 'Plan the store' (t1) + 'Write the tests' (t2)
     harness = await RouterTestingHarness.create();
   });
+
+  afterEach(() => httpTesting().verify());
 
   const el = () => harness.routeNativeElement!;
   const errors = () => [...el().querySelectorAll('[data-testid=title-error]')].map((p) => p.textContent!.trim());
@@ -30,36 +31,45 @@ describe('Task forms', () => {
     await harness.fixture.whenStable();
   }
 
-  async function submit(formTestId: string) {
+  /** Clicks the form's button. Don't wait for "stable" here: the request is still open. */
+  function clickSubmit(formTestId: string) {
     el().querySelector<HTMLButtonElement>(`[data-testid=${formTestId}] button`)!.click();
-    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
   }
 
-  it('adds a task and clears the field without an error', async () => {
+  it('adds a task after the server answers, then clears the field', async () => {
     await harness.navigateByUrl('/tasks');
-    await type('[data-testid=add-form] input', '  Ship the edit page  ');
-    await submit('add-form');
-    expect(store.tasks().map((t) => t.title)).toEqual(['Plan the store', 'Write the tests', 'Ship the edit page']);
+    await type('[data-testid=add-form] input', 'Ship the API');
+    clickSubmit('add-form');
+    const req = httpTesting().expectOne({ method: 'POST', url: '/api/tasks' });
+    expect(el().querySelector('[data-testid=add-form] button')!.textContent!.trim()).toBe('Adding…');
+    req.flush({ id: 't3', title: 'Ship the API', notes: '', done: false, createdAt: 3 });
+    await settle();
+    expect(store.tasks().map((t) => t.id)).toEqual(['t1', 't2', 't3']);
     expect(el().querySelector<HTMLInputElement>('[data-testid=add-form] input')!.value).toBe('');
     expect(errors()).toEqual([]);
   });
 
-  it('refuses spaces and duplicates', async () => {
+  it('shows the server error (409) under the field', async () => {
     await harness.navigateByUrl('/tasks');
-    await type('[data-testid=add-form] input', '   ');
-    await submit('add-form');
-    expect(errors()).toEqual(['Spaces alone are not a title.']);
-    await type('[data-testid=add-form] input', 'write the tests');
+    await type('[data-testid=add-form] input', 'Added in another tab');
+    clickSubmit('add-form');
+    httpTesting().expectOne('/api/tasks')
+      .flush({ message: 'You already have this task.' }, { status: 409, statusText: 'Conflict' });
+    await settle();
     expect(errors()).toEqual(['You already have this task.']);
     expect(store.total()).toBe(2);
   });
 
-  it('edits a task and goes back to the list', async () => {
-    const id = store.tasks()[1].id;
-    await harness.navigateByUrl(`/tasks/${id}`);
-    await type('[data-testid=edit-form] textarea', 'Cover both forms.');
-    await submit('edit-form');
-    expect(store.tasks()[1]).toMatchObject({ title: 'Write the tests', notes: 'Cover both forms.' });
+  it('saves an edit through PATCH, then goes back to the list', async () => {
+    await harness.navigateByUrl('/tasks/t2');
+    await type('[data-testid=edit-form] textarea', 'Cover the API.');
+    clickSubmit('edit-form');
+    const req = httpTesting().expectOne({ method: 'PATCH', url: '/api/tasks/t2' });
+    expect(req.request.body).toEqual({ title: 'Write the tests', notes: 'Cover the API.' });
+    req.flush({ id: 't2', title: 'Write the tests', notes: 'Cover the API.', done: false, createdAt: 2 });
+    await settle();
+    expect(store.tasks()[1].notes).toBe('Cover the API.');
     expect(TestBed.inject(Location).path()).toBe('/tasks');
   });
 
