@@ -1,23 +1,32 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
+import { FormField, FormRoot, form } from '@angular/forms/signals';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TaskStore } from './task-store';
 import { TaskItem } from './task-item';
+import { titleRules } from './task-rules';
 
 export type TaskFilter = 'all' | 'open' | 'done';
 const FILTERS: TaskFilter[] = ['all', 'open', 'done'];
 
 @Component({
   selector: 'app-task-list-page',
-  imports: [RouterLink, RouterLinkActive, TaskItem],
+  imports: [RouterLink, RouterLinkActive, TaskItem, FormField, FormRoot],
   template: `
     <h1 class="text-2xl font-bold">Tasks</h1>
     <p class="mt-1 text-sm text-slate-600" data-testid="counts">
       {{ store.openCount() }} open · {{ store.doneCount() }} done · {{ store.total() }} total
     </p>
 
-    <form class="mt-4 flex gap-2" (submit)="$event.preventDefault(); addFrom(title)">
-      <input #title class="flex-1 rounded-md border border-slate-300 px-3 py-2" placeholder="What needs doing?" />
-      <button class="rounded-md bg-indigo-600 px-4 py-2 font-medium text-white">Add</button>
+    <form class="mt-4" [formRoot]="addForm" data-testid="add-form">
+      <div class="flex gap-2">
+        <input [formField]="addForm.title" class="flex-1 rounded-md border border-slate-300 px-3 py-2" placeholder="What needs doing?" />
+        <button class="rounded-md bg-indigo-600 px-4 py-2 font-medium text-white">Add</button>
+      </div>
+      @if (addForm.title().touched()) {
+        @for (e of addForm.title().errors(); track e.kind) {
+          <p class="mt-1 text-sm text-rose-600" data-testid="title-error">{{ e.message }}</p>
+        }
+      }
     </form>
 
     <nav class="mt-4 flex gap-2 text-sm" data-testid="filters">
@@ -62,9 +71,18 @@ export default class TaskListPage {
     this.store.total() === 0 ? 'No tasks yet. Add your first one above.' : `No ${this.active()} tasks.`,
   );
 
-  protected addFrom(input: HTMLInputElement): void {
-    if (!input.value.trim()) return;
-    this.store.add(input.value);
-    input.value = '';
-  }
+  protected readonly draft = signal({ title: '' });
+
+  protected readonly addForm = form(
+    this.draft,
+    (s) => titleRules(s.title, (title) => this.store.hasTitle(title)),
+    {
+      submission: {
+        action: async () => {
+          this.store.add(this.draft().title);
+          this.addForm().reset({ title: '' });   // empty AND untouched again
+        },
+      },
+    },
+  );
 }
