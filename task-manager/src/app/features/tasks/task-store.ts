@@ -1,12 +1,14 @@
 import { Injectable, computed, effect, signal } from '@angular/core';
-import { Task } from './task.model';
+import { Task, TaskDraft } from './task.model';
 
 const STORAGE_KEY = 'taskflow.tasks';
 
 function loadTasks(): Task[] {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    return saved ? (JSON.parse(saved) as Task[]) : [];
+    const list = saved ? (JSON.parse(saved) as Partial<Task>[]) : [];
+    return list.map((t) => ({ notes: '', ...t }) as Task); // tasks saved before notes existed
+
   } catch {
     return []; // broken data must not break the app
   }
@@ -25,13 +27,25 @@ export class TaskStore {
     effect(() => localStorage.setItem(STORAGE_KEY, JSON.stringify(this._tasks())));
   }
 
-  add(title: string): void {
-    const task: Task = { id: crypto.randomUUID(), title: title.trim(), done: false, createdAt: Date.now() };
+  add(title: string, notes = ''): void {
+    const task: Task = { id: crypto.randomUUID(), title: title.trim(), notes: notes.trim(), done: false, createdAt: Date.now() };
     this._tasks.update((list) => [...list, task]);
   }
 
   toggle(id: string): void {
     this._tasks.update((list) => list.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
+  }
+
+  update(id: string, draft: TaskDraft): void {
+    this._tasks.update((list) =>
+      list.map((t) => (t.id === id ? { ...t, title: draft.title.trim(), notes: draft.notes.trim() } : t)),
+    );
+  }
+
+  /** True when another task already has this title (case and spaces ignored). */
+  hasTitle(title: string, exceptId?: string): boolean {
+    const wanted = title.trim().toLowerCase();
+    return this._tasks().some((t) => t.id !== exceptId && t.title.toLowerCase() === wanted);
   }
 
   remove(id: string): void {
