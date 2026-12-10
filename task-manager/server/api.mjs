@@ -1,22 +1,56 @@
-// TaskFlow API: a tiny local server for Lesson 19.5 (no dependencies).
+// TaskFlow API: a tiny local server for Lessons 19.5 + 19.6 (no dependencies).
 //   npm run api        → http://localhost:3000/api/tasks
 // Data lives in server/tasks.db.json (created from tasks.seed.json).
 // Every answer waits API_DELAY ms (default 600) so loading states are visible.
+// 19.6: /api/tasks needs "Authorization: Bearer <access token>"; each user sees only their own tasks.
+//   POST /api/auth/login {username, password} → {accessToken, refreshToken}
+//   POST /api/auth/refresh {refreshToken}     → a NEW pair (the old refresh token stops working)
+//   GET  /api/auth/me                         → {id, username, name}
+// Access tokens live TOKEN_SECONDS (default 300). POST /api/dev/expire ends every access token now.
 import { createServer } from 'node:http';
+import { createHmac, randomUUID } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, copyFileSync } from 'node:fs';
 
 const PORT = Number(process.env.PORT ?? 3000);
 const DELAY = Number(process.env.API_DELAY ?? 600);
 const SEED = new URL('./tasks.seed.json', import.meta.url);
 const DB = new URL('./tasks.db.json', import.meta.url);
+const USERS = JSON.parse(readFileSync(new URL('./users.json', import.meta.url), 'utf8'));
+const TOKEN_SECONDS = Number(process.env.TOKEN_SECONDS ?? 300);
+const SECRET = 'taskflow-dev-secret';
 
 if (!existsSync(DB)) copyFileSync(SEED, DB);
 let tasks = JSON.parse(readFileSync(DB, 'utf8'));
 let failNext = 0; // dev switch: make the next write(s) fail with 500
 const save = () => writeFileSync(DB, JSON.stringify(tasks, null, 2));
 const nextId = () => 't' + (Math.max(0, ...tasks.map((t) => Number(t.id.slice(1)) || 0)) + 1);
-const taken = (title, exceptId) =>
-  tasks.some((t) => t.id !== exceptId && t.title.toLowerCase() === title.trim().toLowerCase());
+const taken = (list, title, exceptId) =>
+  list.some((t) => t.id !== exceptId && t.title.toLowerCase() === title.trim().toLowerCase());
+
+// --- tokens: a real JWT shape (header.payload.signature), signed with HMAC-SHA256 ---
+const b64 = (obj) => Buffer.from(JSON.stringify(obj)).toString('base64url');
+const sign = (data) => createHmac('sha256', SECRET).update(data).digest('base64url');
+let generation = 1; // dev switch: /api/dev/expire bumps it, so every access token issued before is expired
+const refreshTokens = new Map(); // refresh token → user id (one use each)
+
+function issue(user) {
+  const now = Math.floor(Date.now() / 1000);
+  const body = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: user.id, username: user.username, gen: generation, iat: now, exp: now + TOKEN_SECONDS })}`;
+  const refreshToken = randomUUID();
+  refreshTokens.set(refreshToken, user.id);
+  return { accessToken: `${body}.${sign(body)}`, refreshToken };
+}
+
+/** The user behind "Authorization: Bearer …", or null. */
+function userOf(req) {
+  const [kind, token] = (req.headers.authorization ?? '').split(' ');
+  if (kind !== 'Bearer' || !token) return null;
+  const [h, p, sig] = token.split('.');
+  if (!sig || sign(`${h}.${p}`) !== sig) return null;
+  const { sub, gen, exp } = JSON.parse(Buffer.from(p, 'base64url').toString());
+  if (exp * 1000 <= Date.now() || gen !== generation) return null;
+  return USERS.find((u) => u.id === sub) ?? null;
+}
 
 function send(res, status, body) {
   res.writeHead(status, { 'Content-Type': 'application/json' });
@@ -38,31 +72,62 @@ const server = createServer(async (req, res) => {
 
   // --- dev helpers (used in the lesson to show error handling) ---
   if (resource === 'dev' && id === 'fail-next') { failNext = Number(url.searchParams.get('count') ?? 1); return send(res, 200, { failNext }); }
-  if (resource === 'dev' && id === 'reset') { copyFileSync(SEED, DB); tasks = JSON.parse(readFileSync(DB, 'utf8')); failNext = 0; return send(res, 200, tasks); }
+  if (resource === 'dev' && id === 'reset') { copyFileSync(SEED, DB); tasks = JSON.parse(readFileSync(DB, 'utf8')); failNext = 0; generation++; refreshTokens.clear(); return send(res, 200, { reset: true }); }
+  if (resource === 'dev' && id === 'expire') { generation++; return send(res, 200, { expired: true }); }
+
+  // --- auth ---
+  if (resource === 'auth') {
+    try {
+      if (req.method === 'POST' && id === 'login') {
+        const { username = '', password = '' } = await readBody(req);
+        const user = USERS.find((u) => u.username === username.trim().toLowerCase() && u.password === password);
+        return user ? send(res, 200, issue(user)) : send(res, 401, { message: 'Wrong username or password.' });
+      }
+      if (req.method === 'POST' && id === 'refresh') {
+        const { refreshToken = '' } = await readBody(req);
+        const userId = refreshTokens.get(refreshToken);
+        if (!userId) return send(res, 401, { message: 'Please log in again.' });
+        refreshTokens.delete(refreshToken); // rotation: each refresh token works once
+        return send(res, 200, issue(USERS.find((u) => u.id === userId)));
+      }
+      if (req.method === 'GET' && id === 'me') {
+        const user = userOf(req);
+        return user ? send(res, 200, { id: user.id, username: user.username, name: user.name }) : send(res, 401, { message: 'Please log in.' });
+      }
+    } catch {
+      return send(res, 400, { message: 'Bad JSON' });
+    }
+    return send(res, 404, { message: 'Not found' });
+  }
+
   if (resource !== 'tasks') return send(res, 404, { message: 'Not found' });
+  const user = userOf(req);
+  if (!user) return send(res, 401, { message: 'Please log in.' });
+  const mine = tasks.filter((t) => t.owner === user.id);
 
   if (req.method !== 'GET' && failNext > 0) { failNext--; return send(res, 500, { message: 'The server could not save that.' }); }
 
   try {
-    if (req.method === 'GET' && !id) return send(res, 200, tasks);
-    if (req.method === 'GET') { const t = tasks.find((x) => x.id === id); return t ? send(res, 200, t) : send(res, 404, { message: 'No such task' }); }
+    if (req.method === 'GET' && !id) return send(res, 200, mine.map(({ owner, ...t }) => t));
+    if (req.method === 'GET') { const t = mine.find((x) => x.id === id); if (!t) return send(res, 404, { message: 'No such task' }); const { owner, ...rest } = t; return send(res, 200, rest); }
     if (req.method === 'POST' && !id) {
       const { title = '', notes = '' } = await readBody(req);
       if (!title.trim()) return send(res, 400, { message: 'A task needs a title.' });
-      if (taken(title)) return send(res, 409, { message: 'You already have this task.' });
+      if (taken(mine, title)) return send(res, 409, { message: 'You already have this task.' });
       const task = { id: nextId(), title: title.trim(), notes: notes.trim(), done: false, createdAt: Date.now() };
-      tasks.push(task); save();
+      tasks.push({ ...task, owner: user.id }); save();
       return send(res, 201, task);
     }
-    const i = tasks.findIndex((x) => x.id === id);
+    const i = tasks.findIndex((x) => x.id === id && x.owner === user.id);
     if (i < 0) return send(res, 404, { message: 'No such task' });
     if (req.method === 'PATCH') {
       const patch = await readBody(req);
-      if (patch.title !== undefined && taken(patch.title, id)) return send(res, 409, { message: 'You already have this task.' });
+      if (patch.title !== undefined && taken(mine, patch.title, id)) return send(res, 409, { message: 'You already have this task.' });
       const t = tasks[i];
       tasks[i] = { ...t, ...('title' in patch && { title: String(patch.title).trim() }), ...('notes' in patch && { notes: String(patch.notes).trim() }), ...('done' in patch && { done: !!patch.done }) };
       save();
-      return send(res, 200, tasks[i]);
+      const { owner, ...rest } = tasks[i];
+      return send(res, 200, rest);
     }
     if (req.method === 'DELETE') { tasks.splice(i, 1); save(); return send(res, 204); }
     return send(res, 405, { message: 'Method not allowed' });
@@ -71,4 +136,4 @@ const server = createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => console.log(`TaskFlow API on http://localhost:${PORT}/api/tasks (delay ${DELAY} ms)`));
+server.listen(PORT, () => console.log(`TaskFlow API on http://localhost:${PORT}/api (delay ${DELAY} ms, tokens ${TOKEN_SECONDS} s)`));
