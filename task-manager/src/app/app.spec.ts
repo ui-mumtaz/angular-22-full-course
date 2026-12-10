@@ -4,6 +4,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { Title } from '@angular/platform-browser';
 import { App } from './app';
 import { routes } from './app.routes';
+import { TaskStore } from './features/tasks/task-store';
 
 describe('TaskFlow app shell (Lesson 19.1)', () => {
   beforeEach(() => {
@@ -27,8 +28,11 @@ describe('TaskFlow app shell (Lesson 19.1)', () => {
   });
 
   it('passes the :id from the URL into the input()', async () => {
-    const harness = await RouterTestingHarness.create('/tasks/42');
-    expect(harness.routeNativeElement?.textContent).toContain('Task 42');
+    localStorage.clear();
+    TestBed.inject(TaskStore).add('Task with id');
+    const id = TestBed.inject(TaskStore).tasks()[0].id;
+    const harness = await RouterTestingHarness.create(`/tasks/${id}`);
+    expect(harness.routeNativeElement!.querySelector('input')!.value).toBe('Task with id');
   });
 
   it('sets the page title from the route', async () => {
