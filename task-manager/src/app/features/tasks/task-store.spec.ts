@@ -1,12 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { TaskStore } from './task-store';
-import { SEED, answerTaskList, httpTesting, provideTaskApiTesting, settle } from './task-api.testing';
+import { AuthService } from '../../core/auth/auth.service';
+import { SEED, answerTaskList, httpTesting, provideTaskApiTesting, settle, logIn } from './task-api.testing';
 
 describe('TaskStore over HTTP (Lesson 19.5)', () => {
   let store: TaskStore;
 
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: provideTaskApiTesting() });
+    logIn(); // Lesson 19.6: the list only loads for a user
     store = TestBed.inject(TaskStore);
   });
 
@@ -75,5 +77,16 @@ describe('TaskStore over HTTP (Lesson 19.5)', () => {
     await answerTaskList();
     expect(store.hasTitle('  write THE tests ')).toBe(true);
     expect(store.hasTitle('Write the tests', 't2')).toBe(false); // its own title
+  });
+
+  it('forgets the list on logout and loads the list of the next user (Lesson 19.6)', async () => {
+    await answerTaskList();
+    TestBed.inject(AuthService).logout();
+    TestBed.tick();
+    expect(store.tasks()).toEqual([]);                     // no user: no request, nothing shown
+    httpTesting().expectNone('/api/tasks');
+    logIn({ id: 'u2', name: 'Ben' });
+    await answerTaskList([{ id: 't4', title: 'Book the team lunch', notes: '', done: false, createdAt: 4 }]);
+    expect(store.tasks().map((t) => t.title)).toEqual(['Book the team lunch']);
   });
 });
