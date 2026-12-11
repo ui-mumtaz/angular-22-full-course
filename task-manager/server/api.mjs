@@ -23,6 +23,7 @@ const TOKEN_SECONDS = Number(process.env.TOKEN_SECONDS ?? 300);
 const SECRET = 'taskflow-dev-secret';
 const appArg = process.argv.indexOf('--app');
 const APP = appArg > 0 ? resolve(process.argv[appArg + 1]) : null; // the built app, or null (API only)
+const DEV = !APP; // the dev switches below exist ONLY for npm run api, never next to the built app
 
 if (!existsSync(DB)) copyFileSync(SEED, DB);
 let tasks = JSON.parse(readFileSync(DB, 'utf8'));
@@ -76,6 +77,7 @@ const server = createServer(async (req, res) => {
   await new Promise((r) => setTimeout(r, DELAY));
 
   // --- dev helpers (used in the lesson to show error handling) ---
+  if (resource === 'dev' && !DEV) return send(res, 404, { message: 'Not found' });
   if (resource === 'dev' && id === 'fail-next') { failNext = Number(url.searchParams.get('count') ?? 1); return send(res, 200, { failNext }); }
   if (resource === 'dev' && id === 'reset') { copyFileSync(SEED, DB); tasks = JSON.parse(readFileSync(DB, 'utf8')); failNext = 0; generation++; refreshTokens.clear(); return send(res, 200, { reset: true }); }
   if (resource === 'dev' && id === 'expire') { generation++; return send(res, 200, { expired: true }); }
