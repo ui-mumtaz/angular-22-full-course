@@ -1,10 +1,11 @@
+import { API as OUR_API } from '../../core/auth/token-store';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse, httpResource } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { Task, TaskDraft } from './task.model';
 import { AuthService } from '../../core/auth/auth.service';
 
-const API = '/api/tasks';
+const API = `${OUR_API}/tasks`;
 
 /** The server's message for a failed request, or a fallback. */
 export function messageOf(error: unknown, fallback: string): string {

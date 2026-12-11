@@ -1,11 +1,12 @@
+import { environment } from '../../../environments/environment';
 import { Injectable, signal } from '@angular/core';
 import { HttpContextToken } from '@angular/common/http';
 
 /** Per-request flag: `new HttpContext().set(SKIP_AUTH, true)` sends that one request without a token. */
 export const SKIP_AUTH = new HttpContextToken<boolean>(() => false);
 
-/** Our own API: relative URLs, sent to localhost:3000 by the dev-server proxy. Only these get the token. */
-export const API = '/api';
+/** Our own API, from the environment: '/api' (proxy or same server) or a full address (hosting). Only these get the token. */
+export const API = environment.apiUrl;
 
 /** Where the token lives: null while nobody is logged in. */
 @Injectable({ providedIn: 'root' })
