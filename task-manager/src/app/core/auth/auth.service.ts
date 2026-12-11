@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { SKIP_AUTH, TokenStore } from './token-store';
+import { API, SKIP_AUTH, TokenStore } from './token-store';
 
 export interface User {
   id: string;
@@ -13,7 +13,7 @@ interface Tokens {
   refreshToken: string;
 }
 
-const AUTH = '/api/auth';
+const AUTH = `${API}/auth`;
 const KEY = 'taskflow.token';
 const REFRESH_KEY = 'taskflow.refresh';
 
