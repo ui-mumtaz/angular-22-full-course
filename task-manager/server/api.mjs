@@ -24,6 +24,8 @@ const SECRET = 'taskflow-dev-secret';
 const appArg = process.argv.indexOf('--app');
 const APP = appArg > 0 ? resolve(process.argv[appArg + 1]) : null; // the built app, or null (API only)
 const DEV = !APP; // the dev switches below exist ONLY for npm run api, never next to the built app
+const corsArg = process.argv.indexOf('--cors');
+const CORS = corsArg > 0 ? process.argv[corsArg + 1] : null; // the ONE other origin allowed to call us, e.g. the hosting site
 
 if (!existsSync(DB)) copyFileSync(SEED, DB);
 let tasks = JSON.parse(readFileSync(DB, 'utf8'));
@@ -73,6 +75,14 @@ const server = createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
   const [, api, resource, id] = url.pathname.split('/');
   console.log(req.method, url.pathname);
+  if (CORS && req.headers.origin === CORS) {
+    res.setHeader('Access-Control-Allow-Origin', CORS);
+    res.setHeader('Vary', 'Origin');
+    if (req.method === 'OPTIONS') { // the preflight: may this origin send these headers and methods?
+      res.writeHead(204, { 'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Max-Age': '600' });
+      return res.end();
+    }
+  }
   if (api !== 'api') return APP ? serveApp(url.pathname, res) : send(res, 404, { message: 'Not found' });
   await new Promise((r) => setTimeout(r, DELAY));
 
