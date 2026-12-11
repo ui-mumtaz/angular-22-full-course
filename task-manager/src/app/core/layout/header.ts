@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { ThemeService } from '../theme/theme.service';
+import { BOARD_TITLE } from '../../features/board/board-title';
 
 @Component({
   selector: 'app-header',
@@ -15,7 +16,7 @@ export class Header {
   private readonly router = inject(Router);
   protected readonly links = [
     { path: '/tasks', label: 'Tasks' },
-    { path: '/board', label: 'Board' },
+    { path: '/board', label: BOARD_TITLE },
   ];
 
   protected logout(): void {
