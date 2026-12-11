@@ -52,8 +52,13 @@ export class TaskStore {
   /** Optimistic: flip it now, undo only this task if the server says no. */
   toggle(id: string): void {
     const task = this.tasks().find((t) => t.id === id);
-    if (!task) return;
-    const done = !task.done;
+    if (task) this.setDone(id, !task.done);
+  }
+
+  /** Optimistic: move it now (checkbox, board drop or Move button), undo only this task if the server says no. */
+  setDone(id: string, done: boolean): void {
+    const task = this.tasks().find((t) => t.id === id);
+    if (!task || task.done === done) return;
     this.saveError.set(null);
     this.replace(id, (t) => ({ ...t, done }));
     this.http.patch<Task>(`${API}/${id}`, { done }).subscribe({
