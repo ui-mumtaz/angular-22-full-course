@@ -7,7 +7,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "api": "node server/api.mjs"
+    "api": "node server/api.mjs",
+    "prod": "ng build && node server/api.mjs --app dist/task-manager/browser"
   },
   "private": true,
   "packageManager": "npm@10.9.9",
@@ -27,6 +28,7 @@
     "@angular/cli": "^22.3.1",
     "@angular/compiler-cli": "^22.3.0",
     "@tailwindcss/postcss": "^4.1.12",
+    "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.0.0",
     "postcss": "^8.5.3",
     "prettier": "^3.8.1",
