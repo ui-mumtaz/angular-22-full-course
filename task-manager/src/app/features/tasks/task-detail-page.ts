@@ -21,7 +21,7 @@ import { titleRules } from './task-rules';
       <form class="mt-4 space-y-4" [formRoot]="editForm" data-testid="edit-form">
         <label class="block">
           <span class="text-sm font-medium">Title</span>
-          <input [formField]="editForm.title" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" />
+          <input [formField]="editForm.title" class="mt-1 w-full rounded-md bg-transparent border border-slate-300 dark:border-slate-700 px-3 py-2" />
           @if (editForm.title().touched()) {
             @for (e of editForm.title().errors(); track e.kind) {
               <p class="mt-1 text-sm text-rose-600" data-testid="title-error">{{ e.message }}</p>
@@ -30,7 +30,7 @@ import { titleRules } from './task-rules';
         </label>
         <label class="block">
           <span class="text-sm font-medium">Notes</span>
-          <textarea [formField]="editForm.notes" rows="4" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"></textarea>
+          <textarea [formField]="editForm.notes" rows="4" class="mt-1 w-full rounded-md border border-slate-300 dark:border-slate-700 px-3 py-2"></textarea>
           <span class="text-xs text-slate-500">{{ draft().notes.length }} / 200</span>
           @for (e of editForm.notes().errors(); track e.kind) {
             <p class="mt-1 text-sm text-rose-600">{{ e.message }}</p>
@@ -40,12 +40,12 @@ import { titleRules } from './task-rules';
           <button class="rounded-md bg-indigo-600 px-4 py-2 font-medium text-white" [disabled]="editForm().submitting()">
             {{ editForm().submitting() ? 'Saving…' : 'Save' }}
           </button>
-          <a routerLink="/tasks" class="rounded-md border border-slate-300 px-4 py-2">Cancel</a>
+          <a routerLink="/tasks" class="rounded-md border border-slate-300 dark:border-slate-700 px-4 py-2">Cancel</a>
         </div>
       </form>
     } @else {
       <h1 class="mt-2 text-2xl font-bold">Task not found</h1>
-      <p class="mt-1 text-slate-600">It may have been deleted.</p>
+      <p class="mt-1 text-slate-600 dark:text-slate-400">It may have been deleted.</p>
     }
   `,
 })
