@@ -23,12 +23,12 @@ describe('TaskFlow app shell (Lesson 19.1)', () => {
   };
 
   it('shows only the brand and Log in while logged out', async () => {
-    expect(await navText()).toEqual(['TaskFlow', 'Log in']);
+    expect(await navText()).toEqual(['TaskFlow', '☾ Dark', 'Log in']);
   });
 
   it('shows the nav links, the name and Log out once logged in (Lesson 19.6)', async () => {
     logIn();
-    expect(await navText()).toEqual(['TaskFlow', 'Tasks', 'Board', 'Ana', 'Log out']);
+    expect(await navText()).toEqual(['TaskFlow', 'Tasks', 'Board', 'Ana', '☾ Dark', 'Log out']);
   });
 
   it('redirects / to /tasks, and a guest on to the login page with a returnUrl', async () => {

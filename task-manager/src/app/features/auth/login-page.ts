@@ -12,12 +12,12 @@ import { messageOf } from '../tasks/task-store';
     <form class="mt-4 max-w-sm space-y-4" [formRoot]="loginForm" data-testid="login-form">
       <label class="block">
         <span class="text-sm font-medium">Username</span>
-        <input [formField]="loginForm.username" autocomplete="username" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" />
+        <input [formField]="loginForm.username" autocomplete="username" class="mt-1 w-full rounded-md bg-transparent border border-slate-300 dark:border-slate-700 px-3 py-2" />
       </label>
       <label class="block">
         <span class="text-sm font-medium">Password</span>
         <input type="password" [formField]="loginForm.password" autocomplete="current-password"
-               class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" />
+               class="mt-1 w-full rounded-md bg-transparent border border-slate-300 dark:border-slate-700 px-3 py-2" />
       </label>
       @for (e of loginForm().errors(); track e.kind) {
         <p class="text-sm text-rose-600" role="alert" data-testid="login-error">{{ e.message }}</p>
