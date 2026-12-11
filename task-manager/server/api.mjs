@@ -7,9 +7,12 @@
 //   POST /api/auth/refresh {refreshToken}     → a NEW pair (the old refresh token stops working)
 //   GET  /api/auth/me                         → {id, username, name}
 // Access tokens live TOKEN_SECONDS (default 300). POST /api/dev/expire ends every access token now.
+// 19.8: node server/api.mjs --app dist/task-manager/browser → ALSO serves the built app on the same port:
+//   /api/... → the API, a real file → that file, any other path (/board, /tasks/t2) → index.html.
 import { createServer } from 'node:http';
+import { extname, join, resolve, sep } from 'node:path';
 import { createHmac, randomUUID } from 'node:crypto';
-import { readFileSync, writeFileSync, existsSync, copyFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, copyFileSync, statSync } from 'node:fs';
 
 const PORT = Number(process.env.PORT ?? 3000);
 const DELAY = Number(process.env.API_DELAY ?? 600);
@@ -18,6 +21,8 @@ const DB = new URL('./tasks.db.json', import.meta.url);
 const USERS = JSON.parse(readFileSync(new URL('./users.json', import.meta.url), 'utf8'));
 const TOKEN_SECONDS = Number(process.env.TOKEN_SECONDS ?? 300);
 const SECRET = 'taskflow-dev-secret';
+const appArg = process.argv.indexOf('--app');
+const APP = appArg > 0 ? resolve(process.argv[appArg + 1]) : null; // the built app, or null (API only)
 
 if (!existsSync(DB)) copyFileSync(SEED, DB);
 let tasks = JSON.parse(readFileSync(DB, 'utf8'));
@@ -67,8 +72,8 @@ const server = createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
   const [, api, resource, id] = url.pathname.split('/');
   console.log(req.method, url.pathname);
+  if (api !== 'api') return APP ? serveApp(url.pathname, res) : send(res, 404, { message: 'Not found' });
   await new Promise((r) => setTimeout(r, DELAY));
-  if (api !== 'api') return send(res, 404, { message: 'Not found' });
 
   // --- dev helpers (used in the lesson to show error handling) ---
   if (resource === 'dev' && id === 'fail-next') { failNext = Number(url.searchParams.get('count') ?? 1); return send(res, 200, { failNext }); }
@@ -136,4 +141,23 @@ const server = createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => console.log(`TaskFlow API on http://localhost:${PORT}/api (delay ${DELAY} ms, tokens ${TOKEN_SECONDS} s)`));
+// --- the built app (only with --app) ---
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.ico': 'image/x-icon',
+  '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.txt': 'text/plain', '.woff2': 'font/woff2' };
+
+function serveApp(pathname, res) {
+  const file = resolve(join(APP, decodeURIComponent(pathname)));
+  if (file !== APP && !file.startsWith(APP + sep)) return send(res, 403, { message: 'Forbidden' });
+  const isFile = existsSync(file) && statSync(file).isFile();
+  // A missing FILE (it has an extension) is a real 404. A missing PAGE (/board) is the app's job: send index.html.
+  if (!isFile && extname(pathname)) return send(res, 404, { message: 'Not found' });
+  const target = isFile ? file : join(APP, 'index.html');
+  const hashed = /-[A-Za-z0-9_]{8}\.(js|css)$/.test(target); // main-E57AIMSQ.js: a new build gets a new name
+  res.writeHead(200, {
+    'Content-Type': TYPES[extname(target)] ?? 'application/octet-stream',
+    'Cache-Control': hashed ? 'public, max-age=31536000, immutable' : 'no-cache',
+  });
+  res.end(readFileSync(target));
+}
+
+server.listen(PORT, () => console.log(`TaskFlow API on http://localhost:${PORT}/api (delay ${DELAY} ms, tokens ${TOKEN_SECONDS} s)` + (APP ? ` + the app from ${APP}` : '')));

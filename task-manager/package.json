@@ -7,7 +7,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "api": "node server/api.mjs"
+    "api": "node server/api.mjs",
+    "prod": "ng build && node server/api.mjs --app dist/task-manager/browser"
   },
   "private": true,
   "packageManager": "npm@10.9.9",
