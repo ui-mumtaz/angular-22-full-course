@@ -45,3 +45,7 @@ Thumbs.db
 
 # local API data (made from server/tasks.seed.json)
 server/tasks.db.json
+
+# Firebase
+.firebase/
+firebase-debug.log
