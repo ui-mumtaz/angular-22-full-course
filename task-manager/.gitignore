@@ -49,3 +49,7 @@ server/tasks.db.json
 # Firebase
 .firebase/
 firebase-debug.log
+
+# Vercel
+.vercel
+.env*

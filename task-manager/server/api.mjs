@@ -11,6 +11,7 @@
 //   /api/... → the API, a real file → that file, any other path (/board, /tasks/t2) → index.html.
 import { createServer } from 'node:http';
 import { extname, join, resolve, sep } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { createHmac, randomUUID } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, copyFileSync, statSync } from 'node:fs';
 
@@ -27,10 +28,19 @@ const DEV = !APP; // the dev switches below exist ONLY for npm run api, never ne
 const corsArg = process.argv.indexOf('--cors');
 const CORS = corsArg > 0 ? process.argv[corsArg + 1] : null; // the ONE other origin allowed to call us, e.g. the hosting site
 
-if (!existsSync(DB)) copyFileSync(SEED, DB);
-let tasks = JSON.parse(readFileSync(DB, 'utf8'));
+if (!existsSync(DB)) { try { copyFileSync(SEED, DB); } catch { /* read-only: we read the seed below */ } }
+let tasks = JSON.parse(readFileSync(existsSync(DB) ? DB : SEED, 'utf8'));
 let failNext = 0; // dev switch: make the next write(s) fail with 500
-const save = () => writeFileSync(DB, JSON.stringify(tasks, null, 2));
+let memoryOnly = false; // true on a read-only file system (a Vercel Function): the changes live only in this instance's memory
+const save = () => {
+  if (memoryOnly) return;
+  try { writeFileSync(DB, JSON.stringify(tasks, null, 2)); }
+  catch (e) {
+    if (e.code !== 'EROFS') throw e;
+    memoryOnly = true;
+    console.warn('Read-only file system: tasks are kept in memory only. A real app needs a database.');
+  }
+};
 const nextId = () => 't' + (Math.max(0, ...tasks.map((t) => Number(t.id.slice(1)) || 0)) + 1);
 const taken = (list, title, exceptId) =>
   list.some((t) => t.id !== exceptId && t.title.toLowerCase() === title.trim().toLowerCase());
@@ -71,7 +81,8 @@ async function readBody(req) {
   return raw ? JSON.parse(raw) : {};
 }
 
-const server = createServer(async (req, res) => {
+/** One request in, one response out: used by our own server below AND by the Vercel Function in api/. */
+export async function handle(req, res) {
   const url = new URL(req.url, `http://${req.headers.host}`);
   const [, api, resource, id] = url.pathname.split('/');
   console.log(req.method, url.pathname);
@@ -148,10 +159,12 @@ const server = createServer(async (req, res) => {
     }
     if (req.method === 'DELETE') { tasks.splice(i, 1); save(); return send(res, 204); }
     return send(res, 405, { message: 'Method not allowed' });
-  } catch {
-    return send(res, 400, { message: 'Bad JSON' });
+  } catch (e) {
+    if (e instanceof SyntaxError) return send(res, 400, { message: 'Bad JSON' });
+    console.error(e); // anything else is OUR bug: log it, answer 500, never blame the request
+    return send(res, 500, { message: 'The server could not save that.' });
   }
-});
+}
 
 // --- the built app (only with --app) ---
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.ico': 'image/x-icon',
@@ -172,4 +185,5 @@ function serveApp(pathname, res) {
   res.end(readFileSync(target));
 }
 
-server.listen(PORT, () => console.log(`TaskFlow API on http://localhost:${PORT}/api (delay ${DELAY} ms, tokens ${TOKEN_SECONDS} s)` + (APP ? ` + the app from ${APP}` : '')));
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href; // node server/api.mjs, not an import
+if (isMain) createServer(handle).listen(PORT, () => console.log(`TaskFlow API on http://localhost:${PORT}/api (delay ${DELAY} ms, tokens ${TOKEN_SECONDS} s)` + (APP ? ` + the app from ${APP}` : '')));
