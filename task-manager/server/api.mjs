@@ -11,6 +11,7 @@
 //   /api/... → the API, a real file → that file, any other path (/board, /tasks/t2) → index.html.
 import { createServer } from 'node:http';
 import { extname, join, resolve, sep } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { createHmac, randomUUID } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, copyFileSync, statSync } from 'node:fs';
 
@@ -71,7 +72,8 @@ async function readBody(req) {
   return raw ? JSON.parse(raw) : {};
 }
 
-const server = createServer(async (req, res) => {
+/** One request in, one response out: used by our own server below AND by the Vercel Function in api/. */
+export async function handle(req, res) {
   const url = new URL(req.url, `http://${req.headers.host}`);
   const [, api, resource, id] = url.pathname.split('/');
   console.log(req.method, url.pathname);
@@ -151,7 +153,7 @@ const server = createServer(async (req, res) => {
   } catch {
     return send(res, 400, { message: 'Bad JSON' });
   }
-});
+}
 
 // --- the built app (only with --app) ---
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.ico': 'image/x-icon',
@@ -172,4 +174,5 @@ function serveApp(pathname, res) {
   res.end(readFileSync(target));
 }
 
-server.listen(PORT, () => console.log(`TaskFlow API on http://localhost:${PORT}/api (delay ${DELAY} ms, tokens ${TOKEN_SECONDS} s)` + (APP ? ` + the app from ${APP}` : '')));
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href; // node server/api.mjs, not an import
+if (isMain) createServer(handle).listen(PORT, () => console.log(`TaskFlow API on http://localhost:${PORT}/api (delay ${DELAY} ms, tokens ${TOKEN_SECONDS} s)` + (APP ? ` + the app from ${APP}` : '')));
