@@ -1,6 +1,9 @@
 # Angular 22 Full Course | Zero to Advanced
 
 Code for the free **Angular 22 – Zero to Advanced** YouTube course by AI Learning Stack.
+
+📺 **Watch the course on YouTube: [AI Learning Stack](https://www.youtube.com/@AILearningStack)** · subscribe for every new lesson.
+
 Each lesson is merged into `main` through its own pull request and tagged `L<module>.<lesson>-end`,
 so you can check out the exact code at the end of any video:
 
@@ -29,6 +32,8 @@ npm start       # in a second terminal; /api goes to the API through proxy.conf.
 
 | Lesson | Video | Topic | Tag |
 |---|---|---|---|
+| 1.1 | #1 | **What is Angular?** (re-recorded 2026-12): the course roadmap (20 modules + a bonus), single-page apps, framework vs library, the five building blocks, a signal counter, what's new in Angular 22 → [`docs/getting-started.md`](docs/getting-started.md) | – |
+| 1.2 | #2 | **Install Node.js + the Angular CLI** (re-recorded 2026-12): Node LTS, `npm install -g @angular/cli`, `ng version` (CLI 22.3.1), fixes for "not recognized", "running scripts is disabled" and EACCES → [`docs/getting-started.md`](docs/getting-started.md) | – |
 | 9.1 | #42 | Routing basics: pages, links and the Back button | `L9.1-end` |
 | 9.2 | #43 | Route parameters: `/products/:id`, query params and `Router.navigate` | `L9.2-end` |
 | 9.3 | #44 | Lazy loading routes: `loadComponent`, `loadChildren` and preloading | `L9.3-end` |
