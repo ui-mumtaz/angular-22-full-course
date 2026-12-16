@@ -59,6 +59,7 @@ export const routes: Routes = [
     canMatch: [adminMatchGuard],                                    // NOT canActivate for lazy sections
     loadChildren: () => import('./admin/admin.routes').then((m) => m.ADMIN_ROUTES),
   },
+  { path: 'state-ownership', loadChildren: () => import('./ownership/ownership.routes') },   // video: UI state vs. business state
   { path: 'shop', redirectTo: 'products' },                              // old links still work
   { path: 'not-found', component: NotFoundPage, title: 'Page not found' },
   { path: '**', component: NotFoundPage, title: 'Page not found' },      // ALWAYS last
